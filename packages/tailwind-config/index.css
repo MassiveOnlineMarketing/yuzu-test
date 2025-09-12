@@ -1,0 +1,151 @@
+@import 'tailwindcss';	
+
+html {
+  scroll-behavior: smooth;
+}
+button {
+  cursor: pointer;
+}
+
+@theme {
+
+  /* Break points */
+  --breakpoint-mobile: 768px;
+  --breakpoint-tablet: 1280px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px 0px rgba(44, 52, 98, 0.03), 0 3px 8px -2px rgba(44, 52, 98, 0.05);
+  --shadow-base: 0 2px 6px 0 rgba(44, 52, 98, 0.04), 0 6px 16px -3px rgba(44, 52, 98, 0.07);
+  --shadow-md: 0 4px 8px -2px rgba(44, 52, 98, 0.07), 0 12px 24px -6px rgba(44, 52, 98, 0.06);
+  --shadow-lg: 0 6px 12px -4px rgba(44, 52, 98, 0.08), 0 20px 40px -10px rgba(44, 52, 98, 0.12);
+  --shadow-xl: 0 10px 20px -8px rgba(44, 52, 98, 0.1), 0 32px 64px -16px rgba(44, 52, 98, 0.25);
+  --shadow-2xl: 0 16px 32px -12px rgba(44, 52, 98, 0.3), 0 64px 120px -24px rgba(44, 52, 98, 0.5);
+  --shadow-inner: inset 0 1px 0 0 rgba(255,255,255,1);
+  --shadow-inner-light: inset 0 -1px 0 0 rgba(255,255,255,1), inset 0 1px 4px 0 rgba(44, 52, 98, 0.08);
+  
+  /* Drop shadows - converted from box shadows for filter usage */
+  --drop-shadow-sm: drop-shadow(0 1px 3px rgba(44, 52, 98, 0.03)) drop-shadow(0 3px 6px rgba(44, 52, 98, 0.05));
+  --drop-shadow-base: drop-shadow(0 2px 4px rgba(44, 52, 98, 0.04)) drop-shadow(0 6px 12px rgba(44, 52, 98, 0.07));
+  --drop-shadow-md: drop-shadow(0 4px 6px rgba(44, 52, 98, 0.07)) drop-shadow(0 12px 16px rgba(44, 52, 98, 0.06));
+  --drop-shadow-lg: drop-shadow(0 6px 12px rgba(44, 52, 98, 0.08)) drop-shadow(0 20px 24px rgba(44, 52, 98, 0.12));
+  --drop-shadow-xl: drop-shadow(0 10px 16px rgba(44, 52, 98, 0.1)) drop-shadow(0 32px 40px rgba(44, 52, 98, 0.25));
+  --drop-shadow-2xl: drop-shadow(0 16px 24px rgba(44, 52, 98, 0.3)) drop-shadow(0 64px 80px rgba(44, 52, 98, 0.5));
+
+
+  /* TODO: Delete inset effects */
+  /* White lighting effects */
+  --shadow-inset-white: inset 0 0 0 1px #fff;
+  --shadow-inset-white-t: inset 0 -1px 0 0 rgba(255, 255, 255, 1);
+  --shadow-inset-white-b: inset 0 1px 0 0 rgba(255, 255, 255, 1);
+  --shadow-inset-white-l: inset -1px 0 0 0 rgba(255, 255, 255, 1);
+  --shadow-inset-white-r: inset 1px 0 0 0 rgba(255, 255, 255, 1);
+  /* Outside of box model/ border */
+  --shadow-white-lighting-t: 0px -1px 0px rgb(255, 255, 255, 1);
+  --shadow-white-lighting-b: 0 1px 0px rgb(255, 255, 255, 1);
+  --shadow-white-lighting-l: -1px 0px 0px rgb(255, 255, 255, 1);
+  --shadow-white-lighting-r: 1px 0px 0px rgb(255, 255, 255, 1);
+  --shadow-white-lighting-y: 0 1px 0px rgb(255, 255, 255, 1), inset 0 1px 0px rgb(255, 255, 255, 1);
+  --shadow-white-lighting-x: 1px 0px 0px rgb(255, 255, 255, 1), inset 1px 0px 0px rgb(255, 255, 255, 1);
+
+  --shadow-white-light: -1px 1px 0px px rgb(255, 255, 255, 1);
+  --shadow-material-light-white: 0px 0px 0px 1px rgb(255, 255, 255, 1), 0px 0px 0px 2px rgba(223,229,250,1);
+  --shadow-material-light-white-depth: 0px 0px 0px 1px rgb(255, 255, 255, 1), 0px 0px 0px 2px rgba(223,229,250,1), 0px 0px 0px 5px rgba(242,243,255,1);
+
+
+  /* Background image */
+  --background-image-diagonal-texture: url('/shared/branding/backgrounds/pixel-lijn-svg.svg');
+  --background-image-dotted-texture: url('/shared/branding/backgrounds/dotted-texture.png');
+  --gradient-vertical-white: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #f8f8ff 20%,
+    #f2f3ff 100%
+  );
+
+  /* Colors */
+  --color-base-50: #F8F8FF;
+  --color-base-100: #F2F3FF;
+  --color-base-200: #DFE5FA;
+  --color-base-300: #B4B9FF;
+  --color-base-400: #907EFE;
+  --color-base-500: #7857FE;
+  --color-base-600: #6947DB;
+  --color-base-700: #422693;
+  --color-base-800: #201755;  
+  --color-base-800-t:#2C3462;  
+  --color-base-800-t:#2C3462;  
+  --color-base-900: #170E31;
+  --color-base-950: #070114;
+
+  --color-slate-50: #F8F9FC;
+  --color-slate-100: #F1F2F9; /* 242,243,255 */
+  --color-slate-200: #CBCEE1; /* 223,229,250 */
+  --color-slate-300: #CBCEE1;
+  --color-slate-400: #9499B8;
+  --color-slate-500: #646A8B;
+  --color-slate-600: #474C69;
+  --color-slate-700: #333855;
+  --color-slate-800: #1E223B;
+  --color-slate-900: #0F132A;
+  --color-slate-950: #020617;
+
+  --color-primary: var(--color-slate-800);
+  --color-secondary: var(--color-slate-600);
+  --color-tertiary: var(--color-slate-500);
+  --color-note: var(--color-slate-400);
+
+  --color-stroke: var(--color-base-200);
+
+  /* Backgrounds */
+  --color-background-primary: var(--color-base-50);
+  --color-background-secondary: var(--color-slate-100);
+  --color-background-tertiary: var(--color-slate-200);
+
+  /* Accordion */
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+
+  @keyframes accordion-down {
+    from { height: 0 }
+    to { height: var(--radix-accordion-content-height) }
+  }
+
+  @keyframes accordion-up {
+    from { height: var(--radix-accordion-content-height) }
+    to { height: 0 }
+  }
+}
+
+@layer base {
+  .light-white-top { @apply border-t border-stroke shadow-white-lighting-t }
+  .light-white-right { @apply border-r border-stroke shadow-white-lighting-r }
+  .light-white-bottom { @apply border-b border-stroke shadow-white-lighting-b }
+  .light-white-left { @apply border-l border-stroke shadow-white-lighting-l }
+  .light-white-y { @apply border-y border-stroke shadow-white-lighting-y }
+  .light-white-x { @apply border-x border-stroke shadow-white-lighting-x }
+  
+  /* Drop shadow utility classes */
+  .drop-shadow-sm { filter: var(--drop-shadow-sm); }
+  .drop-shadow-base { filter: var(--drop-shadow-base); }
+  .drop-shadow-md { filter: var(--drop-shadow-md); }
+  .drop-shadow-lg { filter: var(--drop-shadow-lg); }
+  .drop-shadow-xl { filter: var(--drop-shadow-xl); }
+  .drop-shadow-2xl { filter: var(--drop-shadow-2xl); }
+}
+
+
+/* * HIDE scrollbar  */
+/* For Webkit-based browsers (Chrome, Safari and Opera) */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* For IE, Edge and Firefox */
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+.gradient-white-top {
+  background: var(--gradient-vertical-white);
+}
