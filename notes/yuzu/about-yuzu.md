@@ -8,6 +8,8 @@
 
 - [🎯 Wat is Yuzu?](#-wat-is-Yuzu)
 - [🏗️ De Complete Sales Funnel](#️-de-complete-sales-funnel)
+- [📊 Lead Management Platform](#-lead-management-platform)
+- [📧 Email Marketing Integratie](#-email-marketing-integratie)
 - [🎭 Hoe Natuurlijk zijn de Gesprekken?](#-hoe-natuurlijk-zijn-de-gesprekken)
 - [🏢 Voor Welke Bedrijven?](#-voor-welke-bedrijven)
 - [🎛️ Dashboard & Beheer](#️-dashboard--beheer)
@@ -20,7 +22,7 @@
 
 ## 🎯 Wat is Yuzu?
 
-Yuzu is een intelligente SaaS-platform dat de volledige sales journey automatiseert. We bouwen AI-agents die autonoom leads vinden, verrijken, kwalificeren, en converteren via gesprekken over meerdere kanalen zoals WhatsApp, Instagram, LinkedIn en email.
+Yuzu is een intelligente SaaS-platform dat de volledige sales journey automatiseert én fungeert als compleet lead management systeem. We bouwen AI-agents die autonoom leads vinden, verrijken, kwalificeren, en converteren via gesprekken over meerdere kanalen zoals WhatsApp, Instagram, LinkedIn en email - allemaal vanuit één centraal platform.
 
 **In één zin:** *Stel je voor dat je een perfecte sales medewerker hebt die 24/7 werkt, nooit moe wordt, altijd vriendelijk is, en elke lead precies de juiste informatie geeft om een afspraak te boeken of een product te kopen.*
 
@@ -49,12 +51,12 @@ AI analyseert elke lead en geeft een score:
 - **Authority score**: Kunnen ze beslissingen nemen?
 - **Budget score**: Hebben ze budget voor jouw product/service?
 
-### **4. 💬 Leads Benaderen** 
+### **4. 💬 Leads Benaderen**
 AI-agents starten gesprekken via:
+- **Email sequences**: Gepersonaliseerde email campagnes (zoals Instantly)
 - **WhatsApp**: Voor directe, persoonlijke communicatie
-- **Instagram/Facebook**: Voor visuele merken en jongere doelgroepen  
+- **Instagram/Facebook**: Voor visuele merken en jongere doelgroepen
 - **LinkedIn**: Voor B2B professionele outreach
-- **Email**: Voor formele communicatie
 - **SMS**: Voor urgente berichten en herinneringen
 
 ### **5. 💰 Leads Converteren**
@@ -64,6 +66,58 @@ De AI kan verschillende doelen bereiken:
 - **⭐ Reviews genereren**: Tevreden klanten vragen om reviews
 - **📚 Cursussen verkopen**: Inschrijvingen voor trainingen en workshops
 - **🎯 Lead magnets delen**: Gratis content in ruil voor contactgegevens
+
+---
+
+## 📊 Lead Management Platform
+
+### **Centraal Lead Overzicht**
+Omdat we al leads aan het vinden en verrijken zijn, biedt Yuzu automatisch een volledig lead management systeem:
+
+- **📋 Lead Database**: Alle gevonden en verrijkte leads in één overzichtelijk systeem
+- **🏷️ Smart Tagging**: Automatische categorisering op basis van industrie, gedrag en interesse
+- **📊 Lead Scoring**: Real-time updates van fit, intent, authority en budget scores
+- **🔄 Lead Lifecycle**: Van discovery tot conversie - zie elke stap van de journey
+- **📈 Pipeline Management**: Visual pipeline met drag & drop functionaliteit
+- **🎯 Segmentatie**: Geavanceerde filters en segmenten voor gerichte acties
+- **📱 Mobile App**: Beheer je leads onderweg via mobiele app
+- **🔗 Integraties**: Sync met je bestaande CRM, email tools en calendars
+
+### **Automatische Lead Organisatie**
+- **Smart Lists**: Leads worden automatisch gesorteerd op potentie en prioriteit
+- **Behavioral Triggers**: Acties gebaseerd op lead gedrag (website bezoek, email opens, etc.)
+- **Follow-up Scheduling**: Automatische herinneringen en follow-up momenten
+- **Team Collaboration**: Deel leads, voeg notities toe, en werk samen aan deals
+
+---
+
+## 📧 Email Marketing Integratie
+
+### **Geïntegreerde Email Campagnes (zoals Instantly)**
+Direct tijdens het lead discovery proces worden automatisch gepersonaliseerde email campagnes gelanceerd:
+
+**🔄 Automatische Email Flow:**
+1. **Google Scraper vindt lead** → Website wordt gescraped voor extra informatie
+2. **Lead enrichment** → Volledige bedrijfsdata + contactgegevens verzameld
+3. **Personalisatie engine** → Email wordt gepersonaliseerd op basis van bedrijf/industrie
+4. **Campagne launch** → Email wordt automatisch toegevoegd aan actieve sequence
+5. **Response tracking** → AI monitort opens, clicks, en replies
+6. **Smart follow-up** → Gebaseerd op engagement wordt vervolgstrategie bepaald
+
+### **Email Marketing Features**
+- **📝 Dynamic Templates**: Emails passen zich aan per industrie en lead profiel
+- **🎯 A/B Testing**: Automatische optimalisatie van subject lines en content
+- **📊 Advanced Analytics**: Open rates, click rates, conversion tracking per campagne
+- **🔥 Warm-up Service**: Geïntegreerde email warm-up voor betere deliverability
+- **📧 Multi-email Sequences**: Complexe drip campagnes met conditionele logica
+- **🚫 Spam Protection**: Built-in compliance en spam score monitoring
+- **📱 Email + Chat Integration**: Leads kunnen naadloos overstappen van email naar WhatsApp/LinkedIn
+
+### **Personalisatie op Schaal**
+- **🏢 Company Research**: AI zoekt specifieke bedrijfsinfo voor hyper-personalisatie
+- **📰 News Integration**: Actuele bedrijfsnieuws wordt gebruikt voor relevante openers
+- **🎨 Dynamic Content**: Images, case studies en social proof passen zich aan per lead
+- **🌍 Localization**: Emails in verschillende talen en tijdzones
 
 ---
 
@@ -117,11 +171,13 @@ De agent heeft **alle expertise in één systeem** en kan contextbewust overscha
 ## 🎛️ Dashboard & Beheer
 
 ### **Wat Zie je in het Dashboard?**
-- **Lead pipeline**: Alle leads in verschillende stadia (nieuw → gekwalificeerd → in gesprek → geconverteerd)
-- **Gesprekken**: Live chat overzicht van alle AI conversaties per kanaal
-- **Analytics**: Conversie cijfers, beste kanalen, populaire tijden
-- **AI performance**: Hoe vaak boekt de AI afspraken, welke gesprekken lukken het best
-- **ROI tracking**: Hoeveel leads, afspraken, en omzet per campagne
+- **Lead Management**: Volledig CRM overzicht met lead scoring, segmentatie en pipeline management
+- **Email Campaigns**: Live status van alle email sequences, open/click rates, en conversies
+- **Multi-Channel Gesprekken**: Overzicht van AI conversaties via WhatsApp, email, LinkedIn, etc.
+- **Lead Discovery**: Real-time feed van nieuwe leads die automatisch worden gevonden en verrijkt
+- **Analytics Hub**: Conversie cijfers per kanaal, email performance, beste tijden en lead sources
+- **AI Performance**: Success rates per kanaal, gesprekseffectiviteit, en booking statistics
+- **ROI Tracking**: Volledige attribution van lead discovery tot conversie met revenue tracking
 
 ### **Controle & Overname**
 - **Manual override**: Neem een gesprek over van de AI als het nodig is
