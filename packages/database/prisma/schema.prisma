@@ -1,0 +1,1839 @@
+// Prisma schema for Yuzu CRM Platform
+// Complete database architecture with lead lifecycle, campaign management, and Unipile integration
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x", "rhel-openssl-1.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// =============================================================================
+// � ENUMS & TYPES
+// =============================================================================
+
+enum UserRole {
+  ADMIN
+  USER
+  VIEWER
+}
+
+enum UserPlan {
+  FREE
+  STARTER
+  PROFESSIONAL
+  ENTERPRISE
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum UnipileProvider {
+  GMAIL
+  OUTLOOK
+  YAHOO
+  EXCHANGE
+  LINKEDIN
+  WHATSAPP
+  FACEBOOK
+  INSTAGRAM
+  TWITTER
+}
+
+enum ConnectionStatus {
+  CONNECTED
+  DISCONNECTED
+  ERROR
+  EXPIRED
+  RATE_LIMITED
+}
+
+enum SyncType {
+  FULL
+  INCREMENTAL
+  WEBHOOK
+  MANUAL
+}
+
+enum SyncStatus {
+  STARTED
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum WindowType {
+  HOURLY
+  DAILY
+  WEEKLY
+  MONTHLY
+}
+
+enum CompanySize {
+  STARTUP_1_10
+  SMALL_11_50
+  MEDIUM_51_200
+  LARGE_201_500
+  XLARGE_501_1000
+  ENTERPRISE_1001_5000
+  MEGA_5000_PLUS
+}
+
+enum RevenueRange {
+  RANGE_0_1M
+  RANGE_1M_10M
+  RANGE_10M_50M
+  RANGE_50M_100M
+  RANGE_100M_500M
+  RANGE_500M_PLUS
+}
+
+enum FundingStage {
+  BOOTSTRAP
+  PRE_SEED
+  SEED
+  SERIES_A
+  SERIES_B
+  SERIES_C
+  IPO
+  ACQUIRED
+}
+
+enum CompanyStatus {
+  ACTIVE
+  INACTIVE
+  PROSPECT
+  CUSTOMER
+  PARTNER
+}
+
+enum DataSource {
+  MANUAL
+  IMPORT
+  API
+  ENRICHMENT
+  WEB_SCRAPING
+}
+
+enum Seniority {
+  JUNIOR
+  MID
+  SENIOR
+  EXECUTIVE
+  C_LEVEL
+}
+
+enum EmailStatus {
+  DELIVERABLE
+  UNDELIVERABLE
+  RISKY
+  UNKNOWN
+}
+
+enum OptInStatus {
+  OPTED_IN
+  OPTED_OUT
+  UNKNOWN
+  PENDING
+}
+
+enum LeadSource {
+  WEBSITE
+  SOCIAL_MEDIA
+  REFERRAL
+  PAID_ADVERTISING
+  CONTENT_MARKETING
+  EMAIL_CAMPAIGN
+  COLD_OUTREACH
+  EVENT
+  PARTNER
+  ORGANIC_SEARCH
+}
+
+enum QualificationStatus {
+  UNQUALIFIED
+  MARKETING_QUALIFIED
+  SALES_QUALIFIED
+  DISQUALIFIED
+}
+
+enum QualificationFramework {
+  BANT
+  MEDDIC
+  CHAMP
+  FAINT
+}
+
+enum LeadStage {
+  DISCOVERY
+  ENRICHMENT
+  QUALIFICATION
+  OPPORTUNITY
+  PROPOSAL
+  CLOSED_WON
+  CLOSED_LOST
+  NURTURE
+  ARCHIVED
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  RESPONDING
+  QUALIFIED
+  UNQUALIFIED
+  HOT
+  WARM
+  COLD
+  DO_NOT_CONTACT
+}
+
+enum AssignmentMethod {
+  MANUAL
+  ROUND_ROBIN
+  TERRITORY
+  EXPERTISE
+}
+
+enum OpportunityStage {
+  DISCOVERY
+  PROPOSAL
+  NEGOTIATION
+  CONTRACT_REVIEW
+  CLOSED_WON
+  CLOSED_LOST
+}
+
+enum ForecastCategory {
+  COMMIT
+  BEST_CASE
+  PIPELINE
+  OMITTED
+}
+
+enum ActivityType {
+  CALL
+  EMAIL
+  MEETING
+  TASK
+  NOTE
+  CONTENT_ENGAGEMENT
+  FORM_SUBMISSION
+  WEBSITE_VISIT
+  SOCIAL_INTERACTION
+  AI_CONVERSATION
+}
+
+enum ActivityCategory {
+  COMMUNICATION
+  ADMINISTRATIVE
+  CONTENT
+  SALES_PROCESS
+}
+
+enum ActivityStatus {
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum CommunicationChannel {
+  EMAIL
+  PHONE
+  LINKEDIN
+  WHATSAPP
+  IN_PERSON
+  VIDEO_CALL
+  OTHER
+}
+
+enum CampaignType {
+  EMAIL
+  LINKEDIN
+  WHATSAPP
+  MULTI_CHANNEL
+}
+
+enum CampaignStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  COMPLETED
+  ARCHIVED
+}
+
+enum CampaignObjective {
+  LEAD_GENERATION
+  NURTURING
+  REACTIVATION
+  UPSELL
+  EVENT_PROMOTION
+}
+
+enum RecipientStatus {
+  PENDING
+  ACTIVE
+  COMPLETED
+  STOPPED
+  FAILED
+  UNSUBSCRIBED
+}
+
+enum SequenceStatus {
+  SCHEDULED
+  ACTIVE
+  COMPLETED
+  STOPPED
+  AI_HANDOVER
+}
+
+enum AIPersonality {
+  PROFESSIONAL
+  FRIENDLY
+  CONSULTATIVE
+  TECHNICAL
+  CASUAL
+}
+
+enum HandoverTriggerType {
+  EMAIL_REPLY
+  CALENDAR_BOOKING
+  DEMO_REQUEST
+  PRICING_INQUIRY
+  MULTIPLE_ENGAGEMENT
+  QUICK_RESPONSE
+  SPECIFIC_LINK_CLICK
+  FORM_SUBMISSION
+  PHONE_CALL_REQUEST
+  URGENT_KEYWORDS
+}
+
+enum HandoverType {
+  IMMEDIATE
+  DELAYED
+}
+
+enum ConversationStatus {
+  ACTIVE
+  COMPLETED
+  ESCALATED
+  ARCHIVED
+}
+
+enum ConversationChannel {
+  EMAIL
+  WHATSAPP
+  LINKEDIN
+  PHONE
+  WEB_CHAT
+}
+
+enum MessageDirection {
+  INBOUND
+  OUTBOUND
+}
+
+enum SenderType {
+  CONTACT
+  AI
+  HUMAN_AGENT
+}
+
+enum ContentType {
+  TEXT
+  HTML
+  IMAGE
+  FILE
+  AUDIO
+  VIDEO
+}
+
+enum EmailEventType {
+  SENT
+  DELIVERED
+  OPENED
+  CLICKED
+  REPLIED
+  BOUNCED
+  SPAM
+  UNSUBSCRIBED
+}
+
+enum ReplySentiment {
+  POSITIVE
+  NEUTRAL
+  NEGATIVE
+}
+
+enum ReplyIntent {
+  INTERESTED
+  NOT_INTERESTED
+  OBJECTION
+  QUESTION
+  OUT_OF_OFFICE
+}
+
+enum TouchpointType {
+  EMAIL_SENT
+  EMAIL_OPENED
+  EMAIL_CLICKED
+  EMAIL_REPLIED
+  LINKEDIN_CONNECTION
+  LINKEDIN_MESSAGE
+  WHATSAPP_MESSAGE
+  AI_HANDOVER
+  CONVERSATION
+  DEMO_BOOKED
+  PROPOSAL_SENT
+  WEBSITE_VISIT
+  CONTENT_DOWNLOAD
+  FORM_SUBMISSION
+}
+
+enum ContentActivityType {
+  LEAD_MAGNET
+  COURSE
+  WEBINAR
+  EBOOK
+  CHECKLIST
+  TEMPLATE
+  PRODUCT_DEMO
+  CASE_STUDY
+}
+
+enum CommunicationType {
+  CALL
+  EMAIL
+  MEETING
+  AI_CONVERSATION
+}
+
+enum CallOutcome {
+  CONNECTED
+  NO_ANSWER
+  BUSY
+  VOICEMAIL
+  WRONG_NUMBER
+}
+
+enum MeetingAttendance {
+  ATTENDED
+  NO_SHOW
+  CANCELLED
+  RESCHEDULED
+}
+
+enum EmailDirection {
+  INBOUND
+  OUTBOUND
+}
+
+// =============================================================================
+// �👥 USER & ACCOUNT MANAGEMENT
+// =============================================================================
+
+model User {
+  id                  String    @id @default(cuid())
+  email               String    @unique
+  passwordHash        String?   @map("password_hash")
+  emailVerified       Boolean   @default(false) @map("email_verified")
+  emailVerifiedAt     DateTime? @map("email_verified_at")
+  
+  // Profile information
+  firstName           String?   @map("first_name")
+  lastName            String?   @map("last_name")
+  profilePictureUrl   String?   @map("profile_picture_url")
+  timezone            String    @default("Europe/Amsterdam")
+  locale              String    @default("nl-NL")
+  
+  // Account settings
+  role                UserRole  @default(USER)
+  plan                UserPlan  @default(FREE)
+  planExpiresAt       DateTime? @map("plan_expires_at")
+  
+  // API access
+  apiKey              String?   @unique @map("api_key")
+  apiRateLimit        Int       @default(1000) @map("api_rate_limit")
+  
+  // Authentication tokens
+  resetPasswordToken    String?   @map("reset_password_token")
+  resetPasswordExpiresAt DateTime? @map("reset_password_expires_at")
+  rememberToken         String?   @map("remember_token")
+  
+  // Status & compliance
+  status              UserStatus @default(ACTIVE)
+  lastLoginAt         DateTime?  @map("last_login_at")
+  lastActivityAt      DateTime?  @map("last_activity_at")
+  gdprConsent         Boolean    @default(false) @map("gdpr_consent")
+  gdprConsentAt       DateTime?  @map("gdpr_consent_at")
+  
+  createdAt           DateTime   @default(now()) @map("created_at")
+  updatedAt           DateTime   @updatedAt @map("updated_at")
+  deletedAt           DateTime?  @map("deleted_at")
+  
+  // Relations
+  sessions            UserSession[]
+  connectedAccounts   ConnectedAccount[]
+  companies           Company[]
+  contacts            Contact[]
+  leads               Lead[]
+  opportunities       Opportunity[]
+  campaigns           Campaign[]
+  conversations       Conversation[]
+  leadActivities      LeadActivity[]
+  aiHandovers         AIHandover[]
+  emailSequences      EmailSequence[]
+  emailEvents         EmailEvent[]
+  
+  // Additional relations for specific roles
+  assignedLeads       Lead[]              @relation("AssignedLeads")
+  assignedOpportunities Opportunity[]     @relation("AssignedOpportunities")
+  ownedOpportunities  Opportunity[]       @relation("OwnedOpportunities")
+  autoAssignedCampaigns Campaign[]        @relation("AutoAssignedCampaigns")
+  sequenceSteps       SequenceStep[]      @relation("UserSequenceSteps")
+  campaignRecipients  CampaignRecipient[] @relation("UserCampaignRecipients")
+  contentActivities   ContentActivityDetail[] @relation("UserContentActivities")
+  communicationActivities CommunicationActivityDetail[] @relation("UserCommunicationActivities")
+  userOpportunityActivities OpportunityActivity[] @relation("UserOpportunityActivities")
+  attributionTouchpoints AttributionTouchpoint[] @relation("UserAttributionTouchpoints")
+  eventLogs           EventLog[]          @relation("UserEventLogs")
+  
+  @@map("users")
+  @@index([email])
+  @@index([status])
+  @@index([plan])
+  @@index([lastActivityAt], name: "idx_last_activity")
+}
+
+model UserSession {
+  id              String    @id @default(cuid())
+  userId          String    @map("user_id")
+  sessionToken    String    @unique @map("session_token")
+  deviceInfo      Json?     @map("device_info")
+  ipAddress       String?   @map("ip_address")
+  location        String?
+  expiresAt       DateTime  @map("expires_at")
+  lastActivityAt  DateTime  @default(now()) @map("last_activity_at")
+  isActive        Boolean   @default(true) @map("is_active")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("user_sessions")
+  @@index([userId], name: "idx_user_sessions")
+  @@index([sessionToken], name: "idx_session_token")
+  @@index([expiresAt], name: "idx_expires_at")
+}
+
+// =============================================================================
+// 🔌 UNIPILE CONNECTED ACCOUNTS
+// =============================================================================
+
+model ConnectedAccount {
+  id                    String                   @id @default(cuid())
+  userId                String                   @map("user_id")
+  unipileAccountId      String                   @unique @map("unipile_account_id")
+  unipileProvider       UnipileProvider          @map("unipile_provider")
+  
+  // Account identification
+  accountEmail          String?                  @map("account_email")
+  accountName           String?                  @map("account_name")
+  accountUsername       String?                  @map("account_username")
+  accountPhone          String?                  @map("account_phone")
+  
+  // Account status
+  connectionStatus      ConnectionStatus         @default(CONNECTED) @map("connection_status")
+  connectionError       String?                  @map("connection_error")
+  lastSyncAt            DateTime?                @map("last_sync_at")
+  lastErrorAt           DateTime?                @map("last_error_at")
+  
+  // Credentials & tokens (encrypted)
+  unipileCredentials    Json?                    @map("unipile_credentials")
+  accessToken           String?                  @map("access_token")
+  refreshToken          String?                  @map("refresh_token")
+  tokenExpiresAt        DateTime?                @map("token_expires_at")
+  
+  // Settings & usage
+  accountSettings       Json?                    @map("account_settings")
+  dailyUsage            Json?                    @map("daily_usage")
+  monthlyLimits         Json?                    @map("monthly_limits")
+  
+  // Webhooks
+  webhookEnabled        Boolean                  @default(true) @map("webhook_enabled")
+  webhookUrl            String?                  @map("webhook_url")
+  webhookSecret         String?                  @map("webhook_secret")
+  
+  capabilities          Json?
+  
+  createdAt             DateTime                 @default(now()) @map("created_at")
+  updatedAt             DateTime                 @updatedAt @map("updated_at")
+  
+  // Relations
+  user                  User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  syncLogs              AccountSyncLog[]
+  rateLimits            AccountRateLimit[]
+  emailSequences        EmailSequence[]
+  conversations         Conversation[]
+  leadActivities        LeadActivity[]
+  emailEvents           EmailEvent[]
+  messages              Message[]           @relation("AccountMessages")
+  opportunityActivities OpportunityActivity[] @relation("AccountOpportunityActivities")
+  
+  @@map("connected_accounts")
+  @@index([userId], name: "idx_user_accounts")
+  @@index([unipileProvider], name: "idx_provider")
+  @@index([connectionStatus], name: "idx_connection_status")
+  @@index([accountEmail], name: "idx_account_email")
+}
+
+model AccountSyncLog {
+  id                    String            @id @default(cuid())
+  connectedAccountId    String            @map("connected_account_id")
+  syncType              SyncType          @map("sync_type")
+  syncStatus            SyncStatus        @default(STARTED) @map("sync_status")
+  
+  // Sync metrics
+  itemsProcessed        Int               @default(0) @map("items_processed")
+  itemsCreated          Int               @default(0) @map("items_created")
+  itemsUpdated          Int               @default(0) @map("items_updated")
+  itemsFailed           Int               @default(0) @map("items_failed")
+  
+  // Timing
+  startedAt             DateTime          @default(now()) @map("started_at")
+  completedAt           DateTime?         @map("completed_at")
+  durationSeconds       Int?              @map("duration_seconds")
+  
+  // Error handling
+  errorMessage          String?           @map("error_message")
+  errorDetails          Json?             @map("error_details")
+  retryCount            Int               @default(0) @map("retry_count")
+  
+  // Sync data
+  syncMetadata          Json?             @map("sync_metadata")
+  lastCursor            String?           @map("last_cursor")
+  
+  createdAt             DateTime          @default(now()) @map("created_at")
+  
+  connectedAccount      ConnectedAccount  @relation(fields: [connectedAccountId], references: [id], onDelete: Cascade)
+  
+  @@map("account_sync_logs")
+  @@index([connectedAccountId], name: "idx_account_sync")
+  @@index([syncStatus], name: "idx_sync_log_status")
+  @@index([startedAt], name: "idx_sync_log_started_at")
+}
+
+model AccountRateLimit {
+  id                    String            @id @default(cuid())
+  connectedAccountId    String            @map("connected_account_id")
+  provider              UnipileProvider
+  limitType             String            @map("limit_type")
+  
+  // Current usage
+  currentUsage          Int               @default(0) @map("current_usage")
+  limitValue            Int               @map("limit_value")
+  resetAt               DateTime          @map("reset_at")
+  
+  // Rate limit window
+  windowType            WindowType        @default(DAILY) @map("window_type")
+  
+  // Status
+  isExceeded            Boolean           @default(false) @map("is_exceeded")
+  exceededAt            DateTime?         @map("exceeded_at")
+  
+  createdAt             DateTime          @default(now()) @map("created_at")
+  updatedAt             DateTime          @updatedAt @map("updated_at")
+  
+  connectedAccount      ConnectedAccount  @relation(fields: [connectedAccountId], references: [id], onDelete: Cascade)
+  
+  @@unique([connectedAccountId, limitType], name: "unique_account_limit")
+  @@map("account_rate_limits")
+  @@index([connectedAccountId], name: "idx_account_limits")
+  @@index([resetAt], name: "idx_reset_at")
+  @@index([isExceeded], name: "idx_is_exceeded")
+}
+
+// =============================================================================
+// 📞 CONTACT & COMPANY MANAGEMENT
+// =============================================================================
+
+model Company {
+  id                    String        @id @default(cuid())
+  userId                String        @map("user_id")
+  name                  String
+  domain                String?
+  website               String?
+  description           String?
+  
+  // Company classification
+  industry              String?
+  subIndustry           String?       @map("sub_industry")
+  companySize           CompanySize?  @map("company_size")
+  employeeCount         Int?          @map("employee_count")
+  
+  // Financial information
+  annualRevenue         BigInt?       @map("annual_revenue")
+  revenueRange          RevenueRange? @map("revenue_range")
+  fundingStage          FundingStage? @map("funding_stage")
+  fundingAmount         BigInt?       @map("funding_amount")
+  
+  // Location
+  headquartersLocation  Json?         @map("headquarters_location")
+  locations             Json?
+  timezone              String?
+  
+  // Technology & tools
+  technologies          Json?
+  tools                 Json?
+  
+  // Enrichment data
+  enrichmentData        Json?         @map("enrichment_data")
+  enrichmentSources     Json?         @map("enrichment_sources")
+  enrichmentConfidence  Decimal?      @map("enrichment_confidence") @db.Decimal(3,2)
+  enrichmentLastUpdated DateTime?     @map("enrichment_last_updated")
+  
+  // Company status
+  status                CompanyStatus @default(PROSPECT)
+  tags                  Json?
+  
+  // Social media & online presence
+  socialMedia           Json?         @map("social_media")
+  
+  // Data sources
+  source                DataSource    @default(MANUAL)
+  sourceDetails         Json?         @map("source_details")
+  
+  createdAt             DateTime      @default(now()) @map("created_at")
+  updatedAt             DateTime      @updatedAt @map("updated_at")
+  
+  // Relations
+  user                  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contacts              Contact[]
+  leads                 Lead[]
+  opportunities         Opportunity[]
+  
+  @@map("companies")
+  @@index([userId], name: "idx_user_companies")
+  @@index([domain], name: "idx_domain")
+  @@index([industry], name: "idx_industry")
+  @@index([companySize], name: "idx_company_size")
+  @@index([status], name: "idx_company_status")
+}
+
+model Contact {
+  id                    String            @id @default(cuid())
+  userId                String            @map("user_id")
+  companyId             String?           @map("company_id")
+  
+  // Personal information
+  firstName             String?           @map("first_name")
+  lastName              String?           @map("last_name")
+  email                 String?
+  phone                 String?
+  mobilePhone           String?           @map("mobile_phone")
+  
+  // Professional information
+  jobTitle              String?           @map("job_title")
+  department            String?
+  seniority             Seniority?
+  reportsTo             String?           @map("reports_to")
+  
+  // Location & preferences
+  location              Json?
+  timezone              String?
+  preferredLanguage     String?           @map("preferred_language")
+  
+  // Enrichment metadata
+  enrichmentData        Json?             @map("enrichment_data")
+  enrichmentConfidence  Decimal?          @map("enrichment_confidence") @db.Decimal(3,2)
+  emailDeliverability   EmailStatus?      @map("email_deliverability")
+  
+  // Source & attribution
+  source                DataSource        @default(MANUAL)
+  sourceDetails         Json?             @map("source_details")
+  
+  // Classification & scoring
+  tags                  Json?
+  leadScore             Int?              @map("lead_score")
+  fitScore              Int?              @map("fit_score")
+  intentScore           Int?              @map("intent_score")
+  
+  // Social media
+  socialProfiles        Json?             @map("social_profiles")
+  
+  // CRM sync
+  crmId                 String?           @map("crm_id")
+  crmType               String?           @map("crm_type")
+  
+  // Privacy & compliance
+  optInStatus           OptInStatus       @default(UNKNOWN) @map("opt_in_status")
+  gdprConsent           Boolean           @default(false) @map("gdpr_consent")
+  marketingConsent      Boolean           @default(false) @map("marketing_consent")
+  lastContactedAt       DateTime?         @map("last_contacted_at")
+  doNotContact          Boolean           @default(false) @map("do_not_contact")
+  unsubscribedAt        DateTime?         @map("unsubscribed_at")
+  
+  createdAt             DateTime          @default(now()) @map("created_at")
+  updatedAt             DateTime          @updatedAt @map("updated_at")
+  
+  // Relations
+  user                  User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company               Company?          @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  reportsToContact      Contact?          @relation("ContactHierarchy", fields: [reportsTo], references: [id], onDelete: SetNull)
+  directReports         Contact[]         @relation("ContactHierarchy")
+  leads                 Lead[]
+  opportunities         Opportunity[]
+  campaignRecipients    CampaignRecipient[]
+  conversations         Conversation[]
+  leadActivities        LeadActivity[]
+  aiHandovers           AIHandover[]
+  emailEvents           EmailEvent[]
+  opportunityActivities OpportunityActivity[] @relation("ContactOpportunityActivities")
+  attributionTouchpoints AttributionTouchpoint[] @relation("ContactAttributionTouchpoints")
+  
+  @@map("contacts")
+  @@index([userId], name: "idx_user_contacts")
+  @@index([companyId], name: "idx_company_contacts")
+  @@index([email], name: "idx_email")
+  @@index([leadScore], name: "idx_lead_score")
+  @@index([optInStatus], name: "idx_opt_in_status")
+  @@index([lastContactedAt], name: "idx_last_contacted")
+}
+
+// =============================================================================
+// 🚀 LEAD LIFECYCLE MANAGEMENT
+// =============================================================================
+
+model Lead {
+  id                    String              @id @default(cuid())
+  userId                String              @map("user_id")
+  contactId             String              @map("contact_id")
+  companyId             String?             @map("company_id")
+  
+  // Lead identification
+  leadSource            LeadSource          @map("lead_source")
+  sourceDetails         Json?               @map("source_details")
+  sourceCampaignId      String?             @map("source_campaign_id")
+  
+  // Lead qualification
+  qualificationStatus   QualificationStatus @default(UNQUALIFIED) @map("qualification_status")
+  qualificationScore    Int                 @default(0) @map("qualification_score")
+  qualificationFramework QualificationFramework @default(BANT) @map("qualification_framework")
+  
+  // BANT qualification data
+  bantData              Json?               @map("bant_data")
+  
+  // Lead progression
+  stage                 LeadStage           @default(DISCOVERY)
+  status                LeadStatus          @default(NEW)
+  
+  // Lead scoring & analytics
+  fitScore              Int                 @default(0) @map("fit_score")
+  intentScore           Int                 @default(0) @map("intent_score")
+  engagementScore       Int                 @default(0) @map("engagement_score")
+  overallScore          Int                 @default(0) @map("overall_score")
+  
+  // Pain points & needs
+  painPoints            Json?               @map("pain_points")
+  needsAnalysis         Json?               @map("needs_analysis")
+  currentSolution       String?             @map("current_solution")
+  decisionCriteria      Json?               @map("decision_criteria")
+  
+  // Opportunity potential
+  estimatedValue        Decimal?            @map("estimated_value") @db.Decimal(10,2)
+  probability           Decimal?            @map("probability") @db.Decimal(3,2)
+  expectedCloseDate     DateTime?           @map("expected_close_date")
+  salesCycleStage       String?             @map("sales_cycle_stage")
+  
+  // Assignment & ownership
+  assignedTo            String?             @map("assigned_to")
+  assignedAt            DateTime?           @map("assigned_at")
+  assignmentMethod      AssignmentMethod    @default(MANUAL) @map("assignment_method")
+  
+  // Communication tracking
+  lastContactedAt       DateTime?           @map("last_contacted_at")
+  lastResponseAt        DateTime?           @map("last_response_at")
+  nextFollowUpAt        DateTime?           @map("next_follow_up_at")
+  followUpReason        String?             @map("follow_up_reason")
+  
+  // Conversion tracking
+  convertedToOpportunityAt DateTime?        @map("converted_to_opportunity_at")
+  opportunityId         String?             @map("opportunity_id")
+  disqualifiedAt        DateTime?           @map("disqualified_at")
+  disqualificationReason String?           @map("disqualification_reason")
+  
+  // Lead nurturing
+  nurtureSequenceId     String?             @map("nurture_sequence_id")
+  nurtureStage          String?             @map("nurture_stage")
+  optInNurture          Boolean             @default(true) @map("opt_in_nurture")
+  
+  createdAt             DateTime            @default(now()) @map("created_at")
+  updatedAt             DateTime            @updatedAt @map("updated_at")
+  
+  // Relations
+  user                  User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contact               Contact             @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  company               Company?            @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  assignedUser          User?               @relation("AssignedLeads", fields: [assignedTo], references: [id], onDelete: SetNull)
+  sourceCampaign        Campaign?           @relation("CampaignSourceLeads", fields: [sourceCampaignId], references: [id], onDelete: SetNull)
+  opportunities         Opportunity[]
+  activities            LeadActivity[]
+  aiHandovers           AIHandover[]
+  attributionTouchpoints AttributionTouchpoint[]
+  campaigns             CampaignRecipient[] @relation("RecipientLeads")
+  conversations         Conversation[]      @relation("LeadConversations")
+  
+  @@map("leads")
+  @@index([userId], name: "idx_user_leads")
+  @@index([contactId], name: "idx_contact_leads")
+  @@index([companyId], name: "idx_company_leads")
+  @@index([qualificationStatus], name: "idx_qualification_status_lead")
+  @@index([stage], name: "idx_stage_lead")
+  @@index([status], name: "idx_status")
+  @@index([assignedTo], name: "idx_assigned_to_lead")
+  @@index([overallScore], name: "idx_overall_score")
+  @@index([leadSource], name: "idx_source")
+  @@index([expectedCloseDate], name: "idx_expected_close_date_lead")
+}
+
+model Opportunity {
+  id                    String              @id @default(cuid())
+  userId                String              @map("user_id")
+  leadId                String              @map("lead_id")
+  contactId             String              @map("contact_id")
+  companyId             String?             @map("company_id")
+  
+  // Basic deal information
+  name                  String
+  description           String?
+  value                 Decimal             @db.Decimal(10,2)
+  currency              String              @default("EUR")
+  stage                 OpportunityStage    @default(DISCOVERY)
+  probability           Decimal             @db.Decimal(3,2) // 0.00 to 1.00
+  
+  // Timing & forecasting
+  expectedCloseDate     DateTime            @map("expected_close_date")
+  actualCloseDate       DateTime?           @map("actual_close_date")
+  salesCycleLength      Int?                @map("sales_cycle_length") // Days
+  forecastCategory      ForecastCategory    @default(PIPELINE) @map("forecast_category")
+  
+  // Deal specifics
+  dealDetails           Json?               @map("deal_details")
+  pricingInformation    Json?               @map("pricing_information")
+  decisionProcess       Json?               @map("decision_process")
+  competitiveInfo       Json?               @map("competitive_info")
+  salesMilestones       Json?               @map("sales_milestones")
+  riskAssessment        Json?               @map("risk_assessment")
+  nextSteps             Json?               @map("next_steps")
+  legalInfo             Json?               @map("legal_info")
+  implementationPlan    Json?               @map("implementation_plan")
+  closeInformation      Json?               @map("close_information")
+  
+  // Assignment & ownership
+  assignedTo            String              @map("assigned_to")
+  salesTeam             Json?               @map("sales_team")
+  ownerId               String              @map("owner_id")
+  
+  // CRM sync
+  crmId                 String?             @map("crm_id")
+  crmType               String?             @map("crm_type")
+  
+  createdAt             DateTime            @default(now()) @map("created_at")
+  updatedAt             DateTime            @updatedAt @map("updated_at")
+  lastActivityDate      DateTime?           @map("last_activity_date")
+  
+  // Relations
+  user                  User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lead                  Lead                @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  contact               Contact             @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  company               Company?            @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  assignedUser          User                @relation("AssignedOpportunities", fields: [assignedTo], references: [id], onDelete: Restrict)
+  owner                 User                @relation("OwnedOpportunities", fields: [ownerId], references: [id], onDelete: Restrict)
+  activities            OpportunityActivity[]
+  leadActivities        LeadActivity[]
+  campaignRecipients    CampaignRecipient[] @relation("RecipientOpportunities")
+  attributionTouchpoints AttributionTouchpoint[]
+  
+  @@map("opportunities")
+  @@index([userId], name: "idx_user_opportunities")
+  @@index([leadId], name: "idx_lead_opportunities")
+  @@index([contactId], name: "idx_contact_opportunities")
+  @@index([companyId], name: "idx_company_opportunities")
+  @@index([stage], name: "idx_stage_opportunity")
+  @@index([assignedTo], name: "idx_assigned_to_opportunity")
+  @@index([expectedCloseDate], name: "idx_expected_close_date_opportunity")
+  @@index([probability], name: "idx_probability")
+}
+
+// =============================================================================
+// 📊 ACTIVITY TRACKING
+// =============================================================================
+
+model LeadActivity {
+  id                    String              @id @default(cuid())
+  userId                String              @map("user_id")
+  leadId                String?             @map("lead_id")
+  contactId             String?             @map("contact_id")
+  opportunityId         String?             @map("opportunity_id")
+  
+  // Activity core info
+  activityType          ActivityType        @map("activity_type")
+  category              ActivityCategory
+  subject               String
+  description           String?
+  outcome               String?
+  
+  // Timing
+  scheduledAt           DateTime?           @map("scheduled_at")
+  completedAt           DateTime?           @map("completed_at")
+  duration              Int?                // minutes
+  nextActionDate        DateTime?           @map("next_action_date")
+  
+  // Communication channel
+  channel               CommunicationChannel
+  connectedAccountId    String?             @map("connected_account_id")
+  
+  // Activity status
+  status                ActivityStatus      @default(COMPLETED)
+  
+  // Lead progression impact
+  leadScoreImpact       Int                 @default(0) @map("lead_score_impact")
+  stageProgression      Boolean             @default(false) @map("stage_progression")
+  qualificationImpact   Json?               @map("qualification_impact")
+  
+  createdAt             DateTime            @default(now()) @map("created_at")
+  
+  // Relations
+  user                  User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lead                  Lead?               @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  contact               Contact?            @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  opportunity           Opportunity?        @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  connectedAccount      ConnectedAccount?   @relation(fields: [connectedAccountId], references: [id], onDelete: SetNull)
+  contentDetails        ContentActivityDetail[]
+  communicationDetails  CommunicationActivityDetail[]
+  
+  @@map("lead_activities")
+  @@index([userId], name: "idx_user_activities")
+  @@index([leadId], name: "idx_lead_activities")
+  @@index([contactId], name: "idx_contact_activities")
+  @@index([opportunityId], name: "idx_opportunity_activities_leadactivity")
+  @@index([activityType], name: "idx_activity_type")
+  @@index([completedAt], name: "idx_completed_at")
+  @@index([channel], name: "idx_channel_leadactivity")
+}
+
+model OpportunityActivity {
+  id                    String              @id @default(cuid())
+  userId                String              @map("user_id")
+  opportunityId         String              @map("opportunity_id")
+  contactId             String?             @map("contact_id")
+  
+  // Activity core info
+  activityType          ActivityType        @map("activity_type")
+  category              ActivityCategory
+  subject               String
+  description           String?
+  outcome               String?
+  
+  // Timing
+  scheduledAt           DateTime?           @map("scheduled_at")
+  completedAt           DateTime?           @map("completed_at")
+  duration              Int?                // minutes
+  
+  // Communication channel
+  channel               CommunicationChannel
+  connectedAccountId    String?             @map("connected_account_id")
+  
+  // Activity status
+  status                ActivityStatus      @default(COMPLETED)
+  
+  createdAt             DateTime            @default(now()) @map("created_at")
+  
+  // Relations
+  user                  User                @relation("UserOpportunityActivities", fields: [userId], references: [id], onDelete: Cascade)
+  opportunity           Opportunity         @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  contact               Contact?            @relation("ContactOpportunityActivities", fields: [contactId], references: [id], onDelete: Cascade)
+  connectedAccount      ConnectedAccount?   @relation("AccountOpportunityActivities", fields: [connectedAccountId], references: [id], onDelete: SetNull)
+  
+  @@map("opportunity_activities")
+  @@index([userId], name: "idx_user_opp_activities")
+  @@index([opportunityId], name: "idx_opportunity_activities_opportunityactivity")
+  @@index([contactId], name: "idx_contact_opp_activities")
+  @@index([activityType], name: "idx_opp_activity_type")
+  @@index([completedAt], name: "idx_opp_completed_at")
+}
+
+model ContentActivityDetail {
+  id                    String              @id @default(cuid())
+  activityId            String              @map("activity_id")
+  userId                String              @map("user_id")
+  
+  // Content-specific metadata
+  contentType           ContentActivityType @map("content_type")
+  contentId             String?             @map("content_id")
+  contentTitle          String              @map("content_title")
+  downloadUrl           String?             @map("download_url")
+  
+  // Engagement tracking
+  engagementData        Json?               @map("engagement_data")
+  contentMetrics        Json?               @map("content_metrics")
+  
+  createdAt             DateTime            @default(now()) @map("created_at")
+  updatedAt             DateTime            @updatedAt @map("updated_at")
+  
+  // Relations
+  activity              LeadActivity        @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  user                  User                @relation("UserContentActivities", fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("content_activity_details")
+  @@index([activityId], name: "idx_activity_id_contentactivitydetail")
+  @@index([contentType], name: "idx_content_type")
+  @@index([contentId], name: "idx_content_id")
+}
+
+model CommunicationActivityDetail {
+  id                    String              @id @default(cuid())
+  activityId            String              @map("activity_id")
+  userId                String              @map("user_id")
+  
+  // Communication-specific data
+  communicationType     CommunicationType   @map("communication_type")
+  
+  // For calls/meetings
+  participants          Json?
+  meetingLocation       String?             @map("meeting_location")
+  meetingUrl            String?             @map("meeting_url")
+  durationMinutes       Int?                @map("duration_minutes")
+  recordingUrl          String?             @map("recording_url")
+  
+  // Call/meeting outcomes
+  callOutcome           CallOutcome?        @map("call_outcome")
+  meetingAttendance     MeetingAttendance?  @map("meeting_attendance")
+  
+  // For emails
+  emailDirection        EmailDirection?     @map("email_direction")
+  emailTemplateUsed     String?             @map("email_template_used")
+  emailOpened           Boolean             @default(false) @map("email_opened")
+  emailClicked          Boolean             @default(false) @map("email_clicked")
+  emailReplied          Boolean             @default(false) @map("email_replied")
+  
+  // AI conversation data
+  aiConversationId      String?             @map("ai_conversation_id")
+  aiModelUsed           String?             @map("ai_model_used")
+  conversationQualityScore Int?             @map("conversation_quality_score")
+  keyInsightsExtracted  Json?               @map("key_insights_extracted")
+  
+  // Next steps determined
+  nextStepsIdentified   Json?               @map("next_steps_identified")
+  
+  createdAt             DateTime            @default(now()) @map("created_at")
+  updatedAt             DateTime            @updatedAt @map("updated_at")
+  
+  // Relations
+  activity              LeadActivity        @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  user                  User                @relation("UserCommunicationActivities", fields: [userId], references: [id], onDelete: Cascade)
+  aiConversation        Conversation?       @relation(fields: [aiConversationId], references: [id], onDelete: SetNull)
+  
+  @@map("communication_activity_details")
+  @@index([activityId], name: "idx_activity_id_communicationactivitydetail")
+  @@index([communicationType], name: "idx_communication_type")
+  @@index([aiConversationId], name: "idx_ai_conversation_id")
+}
+
+// =============================================================================
+// 📧 CAMPAIGN MANAGEMENT
+// =============================================================================
+
+model Campaign {
+  id                    String              @id @default(cuid())
+  userId                String              @map("user_id")
+  
+  // Basic campaign info
+  name                  String
+  description           String?
+  type                  CampaignType        @default(EMAIL)
+  status                CampaignStatus      @default(DRAFT)
+  
+  // Campaign objectives
+  primaryObjective      CampaignObjective   @map("primary_objective")
+  targetKpis            Json?               @map("target_kpis")
+  
+  // Targeting & audience
+  targetCriteria        Json                @map("target_criteria")
+  audienceSize          Int                 @default(0) @map("audience_size")
+  exclusionRules        Json?               @map("exclusion_rules")
+  
+  // Multi-channel configuration
+  channels              Json?
+  
+  // Lead lifecycle integration
+  leadProgressionRules  Json?               @map("lead_progression_rules")
+  autoCreateLeads       Boolean             @default(true) @map("auto_create_leads")
+  autoAssignTo          String?             @map("auto_assign_to")
+  leadScoreThreshold    Int                 @default(50) @map("lead_score_threshold")
+  
+  // Timing & scheduling
+  startDate             DateTime?           @map("start_date")
+  endDate               DateTime?           @map("end_date")
+  timezone              String              @default("Europe/Amsterdam")
+  businessHoursOnly     Boolean             @default(true) @map("business_hours_only")
+  businessHours         Json?               @map("business_hours")
+  
+  // Campaign limits
+  dailySendLimit        Int                 @default(100) @map("daily_send_limit")
+  totalSendLimit        Int?                @map("total_send_limit")
+  budget                Decimal?            @db.Decimal(10,2)
+  costPerContact        Decimal?            @map("cost_per_contact") @db.Decimal(6,4)
+  
+  // AI & automation settings
+  aiPersonality         AIPersonality       @default(PROFESSIONAL) @map("ai_personality")
+  
+  // Performance tracking
+  actualLeads           Int                 @default(0) @map("actual_leads")
+  actualOpportunities   Int                 @default(0) @map("actual_opportunities")
+  actualRevenue         Decimal             @default(0) @map("actual_revenue") @db.Decimal(12,2)
+  conversionRate        Decimal?            @map("conversion_rate") @db.Decimal(5,2)
+  roi                   Decimal?            @db.Decimal(8,2)
+  
+  // Compliance
+  gdprCompliant         Boolean             @default(true) @map("gdpr_compliant")
+  optInRequired         Boolean             @default(true) @map("opt_in_required")
+  unsubscribeLink       Boolean             @default(true) @map("unsubscribe_link")
+  
+  createdAt             DateTime            @default(now()) @map("created_at")
+  updatedAt             DateTime            @updatedAt @map("updated_at")
+  
+  // Relations
+  user                  User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  autoAssignUser        User?               @relation("AutoAssignedCampaigns", fields: [autoAssignTo], references: [id], onDelete: SetNull)
+  emailSequences        EmailSequence[]
+  recipients            CampaignRecipient[]
+  aiHandovers           AIHandover[]
+  emailEvents           EmailEvent[]
+  analytics             CampaignAnalyticsDaily[]
+  attributionTouchpoints AttributionTouchpoint[]
+  sourceLeads           Lead[]              @relation("CampaignSourceLeads")
+  
+  @@map("campaigns")
+  @@index([userId], name: "idx_user_campaigns")
+  @@index([status], name: "idx_campaign_status")
+  @@index([type], name: "idx_campaign_type")
+  @@index([startDate], name: "idx_start_date")
+}
+
+model EmailSequence {
+  id                    String              @id @default(cuid())
+  campaignId            String              @map("campaign_id")
+  userId                String              @map("user_id")
+  
+  // Sequence configuration
+  name                  String
+  description           String?
+  emailCount            Int                 @map("email_count")
+  delaysBetweenEmails   Json                @map("delays_between_emails") // [0, 3, 7, 14, 30] days
+  
+  // Sender configuration
+  senderAccountId       String              @map("sender_account_id")
+  senderName            String?             @map("sender_name")
+  senderEmail           String?             @map("sender_email")
+  
+  // Content & personalization
+  personalizationTokens Json?               @map("personalization_tokens")
+  fallbackValues        Json?               @map("fallback_values")
+  
+  // Sequence behavior
+  stopConditions        Json                @map("stop_conditions")
+  aiHandoverTriggers    Json                @map("ai_handover_triggers")
+  
+  // A/B testing
+  abTestEnabled         Boolean             @default(false) @map("ab_test_enabled")
+  abTestConfig          Json?               @map("ab_test_config")
+  
+  // Performance optimization
+  sendTimeOptimization  Boolean             @default(true) @map("send_time_optimization")
+  optimalSendTimes      Json?               @map("optimal_send_times")
+  
+  // Status
+  status                CampaignStatus      @default(DRAFT)
+  
+  createdAt             DateTime            @default(now()) @map("created_at")
+  updatedAt             DateTime            @updatedAt @map("updated_at")
+  
+  // Relations
+  campaign              Campaign            @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  user                  User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  senderAccount         ConnectedAccount    @relation(fields: [senderAccountId], references: [id], onDelete: Restrict)
+  steps                 SequenceStep[]
+  recipients            CampaignRecipient[]
+  aiHandovers           AIHandover[]
+  emailEvents           EmailEvent[]
+  
+  @@map("email_sequences")
+  @@index([campaignId], name: "idx_campaign_sequences")
+  @@index([userId], name: "idx_user_sequences")
+  @@index([senderAccountId], name: "idx_sender_account")
+  @@index([status], name: "idx_sequence_status_emailsequence")
+}
+
+model SequenceStep {
+  id                    String              @id @default(cuid())
+  sequenceId            String              @map("sequence_id")
+  userId                String              @map("user_id")
+  
+  // Step configuration
+  stepNumber            Int                 @map("step_number")
+  name                  String
+  delayDays             Int                 @default(0) @map("delay_days")
+  
+  // Email content
+  subjectLine           String              @map("subject_line")
+  contentTemplate       String              @map("content_template") @db.Text
+  personalizationTokens Json?               @map("personalization_tokens")
+  
+  // Call to action
+  ctaText               String?             @map("cta_text")
+  ctaUrl                String?             @map("cta_url")
+  trackCtaClicks        Boolean             @default(true) @map("track_cta_clicks")
+  
+  // Conditional logic
+  sendConditions        Json?               @map("send_conditions")
+  skipConditions        Json?               @map("skip_conditions")
+  
+  // Tracking settings
+  trackOpens            Boolean             @default(true) @map("track_opens")
+  trackClicks           Boolean             @default(true) @map("track_clicks")
+  trackReplies          Boolean             @default(true) @map("track_replies")
+  
+  // A/B testing
+  abTestEnabled         Boolean             @default(false) @map("ab_test_enabled")
+  abTestVariants        Json?               @map("ab_test_variants")
+  
+  // Performance metrics
+  emailsSent            Int                 @default(0) @map("emails_sent")
+  openRate              Decimal?            @map("open_rate") @db.Decimal(5,2)
+  clickRate             Decimal?            @map("click_rate") @db.Decimal(5,2)
+  replyRate             Decimal?            @map("reply_rate") @db.Decimal(5,2)
+  
+  createdAt             DateTime            @default(now()) @map("created_at")
+  updatedAt             DateTime            @updatedAt @map("updated_at")
+  
+  // Relations
+  sequence              EmailSequence       @relation(fields: [sequenceId], references: [id], onDelete: Cascade)
+  user                  User                @relation("UserSequenceSteps", fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@unique([sequenceId, stepNumber], name: "unique_sequence_step")
+  @@map("sequence_steps")
+  @@index([sequenceId], name: "idx_sequence_steps")
+  @@index([stepNumber], name: "idx_step_number")
+  @@index([userId], name: "idx_user_steps")
+}
+
+model CampaignRecipient {
+  id                    String              @id @default(cuid())
+  campaignId            String              @map("campaign_id")
+  contactId             String              @map("contact_id")
+  userId                String              @map("user_id")
+  
+  // Recipient status
+  status                RecipientStatus     @default(PENDING)
+  addedAt               DateTime            @default(now()) @map("added_at")
+  
+  // Email sequence tracking
+  sequenceId            String?             @map("sequence_id")
+  currentSequenceStep   Int                 @default(0) @map("current_sequence_step")
+  sequenceStatus        SequenceStatus      @default(SCHEDULED) @map("sequence_status")
+  nextEmailScheduledFor DateTime?           @map("next_email_scheduled_for")
+  sequenceStartedAt     DateTime?           @map("sequence_started_at")
+  sequenceCompletedAt   DateTime?           @map("sequence_completed_at")
+  sequenceStoppedAt     DateTime?           @map("sequence_stopped_at")
+  stopReason            String?             @map("stop_reason")
+  
+  // Multi-channel tracking
+  linkedinStatus        String?             @map("linkedin_status")
+  whatsappStatus        String?             @map("whatsapp_status")
+  
+  // Personalization data
+  personalizationData   Json?               @map("personalization_data")
+  
+  // AI handover
+  aiHandoverTriggered   Boolean             @default(false) @map("ai_handover_triggered")
+  aiHandoverAt          DateTime?           @map("ai_handover_at")
+  aiHandoverTrigger     String?             @map("ai_handover_trigger")
+  conversationId        String?             @map("conversation_id")
+  
+  // Lead progression tracking
+  leadCreated           Boolean             @default(false) @map("lead_created")
+  leadCreatedAt         DateTime?           @map("lead_created_at")
+  leadId                String?             @map("lead_id")
+  opportunityCreated    Boolean             @default(false) @map("opportunity_created")
+  opportunityCreatedAt  DateTime?           @map("opportunity_created_at")
+  opportunityId         String?             @map("opportunity_id")
+  
+  // Performance metrics
+  emailsSent            Int                 @default(0) @map("emails_sent")
+  emailsOpened          Int                 @default(0) @map("emails_opened")
+  emailsClicked         Int                 @default(0) @map("emails_clicked")
+  emailsReplied         Int                 @default(0) @map("emails_replied")
+  engagementScore       Int                 @default(0) @map("engagement_score")
+  leadScoreBefore       Int                 @default(0) @map("lead_score_before")
+  leadScoreAfter        Int                 @default(0) @map("lead_score_after")
+  
+  createdAt             DateTime            @default(now()) @map("created_at")
+  updatedAt             DateTime            @updatedAt @map("updated_at")
+  
+  // Relations
+  campaign              Campaign            @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  contact               Contact             @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  user                  User                @relation("UserCampaignRecipients", fields: [userId], references: [id], onDelete: Cascade)
+  sequence              EmailSequence?      @relation(fields: [sequenceId], references: [id], onDelete: SetNull)
+  lead                  Lead?               @relation("RecipientLeads", fields: [leadId], references: [id], onDelete: SetNull)
+  opportunity           Opportunity?        @relation("RecipientOpportunities", fields: [opportunityId], references: [id], onDelete: SetNull)
+  conversation          Conversation?       @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  aiHandovers           AIHandover[]
+  emailEvents           EmailEvent[]
+  
+  @@unique([campaignId, contactId], name: "unique_campaign_contact")
+  @@map("campaign_recipients")
+  @@index([campaignId], name: "idx_campaign_recipients")
+  @@index([contactId], name: "idx_contact_recipients")
+  @@index([userId], name: "idx_user_recipients")
+  @@index([status], name: "idx_recipient_status")
+  @@index([sequenceStatus], name: "idx_sequence_status_campaignrecipient")
+  @@index([nextEmailScheduledFor], name: "idx_next_scheduled")
+  @@index([aiHandoverTriggered], name: "idx_ai_handover")
+  @@index([leadCreated], name: "idx_lead_created")
+  @@index([opportunityCreated], name: "idx_opportunity_created")
+}
+
+// =============================================================================
+// 🤖 AI CONVERSATION SYSTEM
+// =============================================================================
+
+model AIHandover {
+  id                    String              @id @default(cuid())
+  userId                String              @map("user_id")
+  campaignId            String              @map("campaign_id")
+  recipientId           String              @map("recipient_id")
+  contactId             String              @map("contact_id")
+  leadId                String?             @map("lead_id")
+  
+  // Handover trigger
+  triggerType           HandoverTriggerType @map("trigger_type")
+  triggerReason         String?             @map("trigger_reason") @db.Text
+  triggerConfidence     Decimal?            @map("trigger_confidence") @db.Decimal(3,2)
+  triggerData           Json?               @map("trigger_data")
+  
+  // Sequence context
+  sequenceId            String?             @map("sequence_id")
+  sequenceStepReached   Int?                @map("sequence_step_reached")
+  emailsSentBeforeHandover Int?             @map("emails_sent_before_handover")
+  engagementScoreAtHandover Int?            @map("engagement_score_at_handover")
+  
+  // AI conversation
+  conversationId        String?             @map("conversation_id")
+  aiPersonality         AIPersonality?      @map("ai_personality")
+  conversationGoals     Json?               @map("conversation_goals")
+  
+  // Handover execution
+  handoverType          HandoverType        @default(IMMEDIATE) @map("handover_type")
+  handoverDelayMinutes  Int                 @default(0) @map("handover_delay_minutes")
+  handoverExecutedAt    DateTime?           @map("handover_executed_at")
+  initialAiResponseSent Boolean             @default(false) @map("initial_ai_response_sent")
+  
+  // Progression tracking
+  leadCreatedFromHandover Boolean           @default(false) @map("lead_created_from_handover")
+  opportunityCreatedFromHandover Boolean    @default(false) @map("opportunity_created_from_handover")
+  qualificationCompleted Boolean           @default(false) @map("qualification_completed")
+  qualificationScore    Int?                @map("qualification_score")
+  
+  // Context data
+  conversationContext   Json?               @map("conversation_context")
+  handoverSummary       String?             @map("handover_summary") @db.Text
+  
+  createdAt             DateTime            @default(now()) @map("created_at")
+  updatedAt             DateTime            @updatedAt @map("updated_at")
+  
+  // Relations
+  user                  User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campaign              Campaign            @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  recipient             CampaignRecipient   @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+  contact               Contact             @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  lead                  Lead?               @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  sequence              EmailSequence?      @relation(fields: [sequenceId], references: [id], onDelete: SetNull)
+  conversation          Conversation?       @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  
+  @@map("ai_handovers")
+  @@index([userId], name: "idx_user_handovers")
+  @@index([campaignId], name: "idx_campaign_handovers")
+  @@index([contactId], name: "idx_contact_handovers")
+  @@index([triggerType], name: "idx_trigger_type")
+  @@index([handoverExecutedAt], name: "idx_handover_executed_at")
+  @@index([conversationId], name: "idx_conversation_handovers")
+}
+
+model Conversation {
+  id                    String              @id @default(cuid())
+  userId                String              @map("user_id")
+  contactId             String              @map("contact_id")
+  leadId                String?             @map("lead_id")
+  
+  // Conversation context
+  conversationType      String              @map("conversation_type")
+  conversationGoals     Json?               @map("conversation_goals")
+  
+  // Status & qualification
+  status                ConversationStatus  @default(ACTIVE)
+  qualificationStatus   QualificationStatus @default(UNQUALIFIED) @map("qualification_status")
+  qualificationScore    Int                 @default(0) @map("qualification_score")
+  
+  // Insights & outcomes
+  keyInsights           Json?               @map("key_insights")
+  painPointsDiscovered  Json?               @map("pain_points_discovered")
+  buyingSignalsDetected Json?               @map("buying_signals_detected")
+  nextSteps             Json?               @map("next_steps")
+  
+  // Meeting scheduling
+  meetingScheduled      Boolean             @default(false) @map("meeting_scheduled")
+  meetingDate           DateTime?           @map("meeting_date")
+  demoRequested         Boolean             @default(false) @map("demo_requested")
+  
+  // Communication channel
+  primaryChannel        ConversationChannel @map("primary_channel")
+  connectedAccountId    String?             @map("connected_account_id")
+  
+  // Conversation metrics
+  messageCount          Int                 @default(0) @map("message_count")
+  aiResponseCount       Int                 @default(0) @map("ai_response_count")
+  humanResponseCount    Int                 @default(0) @map("human_response_count")
+  conversationDurationMinutes Int?          @map("conversation_duration_minutes")
+  
+  // Timing
+  startedAt             DateTime            @default(now()) @map("started_at")
+  lastMessageAt         DateTime?           @map("last_message_at")
+  completedAt           DateTime?           @map("completed_at")
+  escalatedAt           DateTime?           @map("escalated_at")
+  escalationReason      String?             @map("escalation_reason")
+  
+  createdAt             DateTime            @default(now()) @map("created_at")
+  updatedAt             DateTime            @updatedAt @map("updated_at")
+  
+  // Relations
+  user                  User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contact               Contact             @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  lead                  Lead?               @relation("LeadConversations", fields: [leadId], references: [id], onDelete: SetNull)
+  connectedAccount      ConnectedAccount?   @relation(fields: [connectedAccountId], references: [id], onDelete: SetNull)
+  messages              Message[]
+  aiHandovers           AIHandover[]
+  recipients            CampaignRecipient[]
+  communicationDetails  CommunicationActivityDetail[]
+  
+  @@map("conversations")
+  @@index([userId], name: "idx_user_conversations")
+  @@index([contactId], name: "idx_contact_conversations")
+  @@index([leadId], name: "idx_lead_conversations")
+  @@index([status], name: "idx_conversation_status")
+  @@index([qualificationStatus], name: "idx_qualification_status_conversation")
+  @@index([primaryChannel], name: "idx_primary_channel")
+  @@index([startedAt], name: "idx_started_at")
+  @@index([lastMessageAt], name: "idx_last_message_at")
+}
+
+model Message {
+  id                    String              @id @default(cuid())
+  conversationId        String              @map("conversation_id")
+  
+  // External message identification
+  externalMessageId     String?             @map("external_message_id")
+  externalThreadId      String?             @map("external_thread_id")
+  
+  // Message content
+  content               String              @db.Text
+  contentType           ContentType         @default(TEXT) @map("content_type")
+  formattedContent      Json?               @map("formatted_content")
+  
+  // Message direction & source
+  direction             MessageDirection
+  senderType            SenderType          @map("sender_type")
+  
+  // AI processing
+  aiGenerated           Boolean             @default(false) @map("ai_generated")
+  aiModel               String?             @map("ai_model")
+  aiConfidence          Decimal?            @map("ai_confidence") @db.Decimal(3,2)
+  intentAnalysis        Json?               @map("intent_analysis")
+  sentimentAnalysis     Json?               @map("sentiment_analysis")
+  entityExtraction      Json?               @map("entity_extraction")
+  
+  // Message metadata
+  channel               ConversationChannel
+  connectedAccountId    String?             @map("connected_account_id")
+  
+  // Attachments & media
+  attachments           Json?
+  mediaUrls             Json?               @map("media_urls")
+  
+  // Timing & delivery
+  sentAt                DateTime            @map("sent_at")
+  deliveredAt           DateTime?           @map("delivered_at")
+  readAt                DateTime?           @map("read_at")
+  
+  // Message threading
+  inReplyTo             String?             @map("in_reply_to")
+  
+  createdAt             DateTime            @default(now()) @map("created_at")
+  
+  // Relations
+  conversation          Conversation        @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  connectedAccount      ConnectedAccount?   @relation("AccountMessages", fields: [connectedAccountId], references: [id], onDelete: SetNull)
+  parentMessage         Message?            @relation("MessageThread", fields: [inReplyTo], references: [id], onDelete: SetNull)
+  replies               Message[]           @relation("MessageThread")
+  
+  @@map("messages")
+  @@index([conversationId], name: "idx_conversation_messages")
+  @@index([externalMessageId], name: "idx_external_message")
+  @@index([direction], name: "idx_direction")
+  @@index([senderType], name: "idx_sender_type")
+  @@index([channel], name: "idx_channel_message")
+  @@index([sentAt], name: "idx_sent_at")
+  @@index([aiGenerated], name: "idx_ai_generated")
+}
+
+// =============================================================================
+// 📧 EMAIL EVENTS & TRACKING
+// =============================================================================
+
+model EmailEvent {
+  id                    String              @id @default(cuid())
+  userId                String              @map("user_id")
+  campaignId            String              @map("campaign_id")
+  recipientId           String              @map("recipient_id")
+  contactId             String              @map("contact_id")
+  
+  // Connected account (for email account tracking)  
+  connectedAccountId    String?             @map("connected_account_id")
+  
+  // Email identification
+  unipileMessageId      String              @map("unipile_message_id")
+  sequenceId            String?             @map("sequence_id")
+  sequenceStep          Int?                @map("sequence_step")
+  
+  // Event details
+  eventType             EmailEventType      @map("event_type")
+  eventData             Json?               @map("event_data")
+  occurredAt            DateTime            @map("occurred_at")
+  
+  // Email content reference
+  subjectLine           String?             @map("subject_line")
+  emailContentHash      String?             @map("email_content_hash")
+  
+  // Tracking details (for opens/clicks)
+  userAgent             String?             @map("user_agent")
+  ipAddress             String?             @map("ip_address")
+  deviceType            String?             @map("device_type")
+  location              String?
+  
+  // Click-specific data
+  clickedUrl            String?             @map("clicked_url")
+  clickPosition         Int?                @map("click_position")
+  
+  // Reply-specific data
+  replyContent          String?             @map("reply_content") @db.Text
+  replySentiment        ReplySentiment?     @map("reply_sentiment")
+  replyIntent           ReplyIntent?        @map("reply_intent")
+  
+  // Attribution tracking
+  attributionWeight     Decimal             @default(1.0) @map("attribution_weight") @db.Decimal(3,2)
+  
+  createdAt             DateTime            @default(now()) @map("created_at")
+  
+  // Relations
+  user                  User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campaign              Campaign            @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  recipient             CampaignRecipient   @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+  contact               Contact             @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  sequence              EmailSequence?      @relation(fields: [sequenceId], references: [id], onDelete: SetNull)
+  connectedAccount      ConnectedAccount?   @relation(fields: [connectedAccountId], references: [id], onDelete: SetNull)
+  
+  @@map("email_events")
+  @@index([userId], name: "idx_user_email_events")
+  @@index([campaignId], name: "idx_campaign_email_events")
+  @@index([recipientId], name: "idx_recipient_email_events")
+  @@index([contactId], name: "idx_contact_email_events")
+  @@index([eventType], name: "idx_event_type_emailevent")
+  @@index([occurredAt], name: "idx_occurred_at_emailevent")
+  @@index([unipileMessageId], name: "idx_unipile_message")
+  @@index([sequenceId, sequenceStep], name: "idx_sequence_step")
+}
+
+// =============================================================================
+// 📊 ANALYTICS & ATTRIBUTION
+// =============================================================================
+
+model CampaignAnalyticsDaily {
+  id                    String              @id @default(cuid())
+  campaignId            String              @map("campaign_id")
+  date                  DateTime            @db.Date
+  
+  // Email metrics
+  emailsSent            Int                 @default(0) @map("emails_sent")
+  emailsDelivered       Int                 @default(0) @map("emails_delivered")
+  emailsOpened          Int                 @default(0) @map("emails_opened")
+  emailsClicked         Int                 @default(0) @map("emails_clicked")
+  emailsReplied         Int                 @default(0) @map("emails_replied")
+  emailsBounced         Int                 @default(0) @map("emails_bounced")
+  emailsUnsubscribed    Int                 @default(0) @map("emails_unsubscribed")
+  
+  // Unique metrics (per recipient)
+  uniqueOpens           Int                 @default(0) @map("unique_opens")
+  uniqueClicks          Int                 @default(0) @map("unique_clicks")
+  uniqueReplies         Int                 @default(0) @map("unique_replies")
+  
+  // Sequence metrics
+  sequencesStarted      Int                 @default(0) @map("sequences_started")
+  sequencesCompleted    Int                 @default(0) @map("sequences_completed")
+  sequencesStopped      Int                 @default(0) @map("sequences_stopped")
+  
+  // AI handover metrics
+  aiHandoversTriggered  Int                 @default(0) @map("ai_handovers_triggered")
+  aiConversationsStarted Int               @default(0) @map("ai_conversations_started")
+  aiQualificationsCompleted Int            @default(0) @map("ai_qualifications_completed")
+  
+  // Lead progression metrics
+  contactsAdded         Int                 @default(0) @map("contacts_added")
+  leadsCreated          Int                 @default(0) @map("leads_created")
+  opportunitiesCreated  Int                 @default(0) @map("opportunities_created")
+  dealsClosed           Int                 @default(0) @map("deals_closed")
+  
+  // Financial metrics
+  spend                 Decimal             @default(0) @map("spend") @db.Decimal(10,2)
+  revenueAttributed     Decimal             @default(0) @map("revenue_attributed") @db.Decimal(10,2)
+  costPerLead           Decimal?            @map("cost_per_lead") @db.Decimal(8,2)
+  costPerOpportunity    Decimal?            @map("cost_per_opportunity") @db.Decimal(8,2)
+  roiPercentage         Decimal?            @map("roi_percentage") @db.Decimal(5,2)
+  
+  // Calculated rates
+  deliveryRate          Decimal?            @map("delivery_rate") @db.Decimal(5,2)
+  openRate              Decimal?            @map("open_rate") @db.Decimal(5,2)
+  clickRate             Decimal?            @map("click_rate") @db.Decimal(5,2)
+  replyRate             Decimal?            @map("reply_rate") @db.Decimal(5,2)
+  unsubscribeRate       Decimal?            @map("unsubscribe_rate") @db.Decimal(5,2)
+  leadConversionRate    Decimal?            @map("lead_conversion_rate") @db.Decimal(5,2)
+  opportunityConversionRate Decimal?        @map("opportunity_conversion_rate") @db.Decimal(5,2)
+  
+  createdAt             DateTime            @default(now()) @map("created_at")
+  updatedAt             DateTime            @updatedAt @map("updated_at")
+  
+  // Relations
+  campaign              Campaign            @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  
+  @@unique([campaignId, date], name: "unique_campaign_date")
+  @@map("campaign_analytics_daily")
+  @@index([campaignId], name: "idx_campaign_analytics")
+  @@index([date], name: "idx_analytics_date")
+  @@index([roiPercentage], name: "idx_roi")
+}
+
+model AttributionTouchpoint {
+  id                    String              @id @default(cuid())
+  userId                String              @map("user_id")
+  
+  // Attribution entities
+  contactId             String              @map("contact_id")
+  leadId                String?             @map("lead_id")
+  opportunityId         String?             @map("opportunity_id")
+  
+  // Campaign touchpoint
+  campaignId            String?             @map("campaign_id")
+  touchpointType        TouchpointType      @map("touchpoint_type")
+  touchpointDate        DateTime            @map("touchpoint_date")
+  touchpointData        Json?               @map("touchpoint_data")
+  
+  // Attribution calculations
+  positionInJourney     Int                 @map("position_in_journey")
+  totalTouchpoints      Int                 @map("total_touchpoints")
+  
+  // Attribution weights
+  firstTouchWeight      Decimal             @default(0) @map("first_touch_weight") @db.Decimal(3,2)
+  lastTouchWeight       Decimal             @default(0) @map("last_touch_weight") @db.Decimal(3,2)
+  linearWeight          Decimal             @default(0) @map("linear_weight") @db.Decimal(3,2)
+  timeDecayWeight       Decimal             @default(0) @map("time_decay_weight") @db.Decimal(3,2)
+  positionBasedWeight   Decimal             @default(0) @map("position_based_weight") @db.Decimal(3,2)
+  
+  // Attribution models
+  attributedValueFirstTouch Decimal         @default(0) @map("attributed_value_first_touch") @db.Decimal(10,2)
+  attributedValueLastTouch Decimal          @default(0) @map("attributed_value_last_touch") @db.Decimal(10,2)
+  attributedValueLinear    Decimal          @default(0) @map("attributed_value_linear") @db.Decimal(10,2)
+  attributedValueTimeDecay Decimal          @default(0) @map("attributed_value_time_decay") @db.Decimal(10,2)
+  attributedValuePositionBased Decimal      @default(0) @map("attributed_value_position_based") @db.Decimal(10,2)
+  
+  // Progression attribution
+  contributedToLead     Boolean             @default(false) @map("contributed_to_lead")
+  contributedToOpportunity Boolean          @default(false) @map("contributed_to_opportunity")
+  contributedToClose    Boolean             @default(false) @map("contributed_to_close")
+  
+  createdAt             DateTime            @default(now()) @map("created_at")
+  
+  // Relations
+  user                  User                @relation("UserAttributionTouchpoints", fields: [userId], references: [id], onDelete: Cascade)
+  contact               Contact             @relation("ContactAttributionTouchpoints", fields: [contactId], references: [id], onDelete: Cascade)
+  lead                  Lead?               @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  opportunity           Opportunity?        @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  campaign              Campaign?           @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  
+  @@map("attribution_touchpoints")
+  @@index([userId], name: "idx_user_attribution")
+  @@index([contactId], name: "idx_contact_attribution")
+  @@index([leadId], name: "idx_lead_attribution")
+  @@index([opportunityId], name: "idx_opportunity_attribution")
+  @@index([campaignId], name: "idx_campaign_attribution")
+  @@index([touchpointDate], name: "idx_touchpoint_date")
+  @@index([touchpointType], name: "idx_touchpoint_type")
+  @@index([attributedValueLinear], name: "idx_attributed_value")
+}
+
+// =============================================================================
+// 🔗 SYSTEM INTEGRATION TABLES
+// =============================================================================
+
+model EventLog {
+  id                    String              @id @default(cuid())
+  userId                String?             @map("user_id")
+  
+  // Event details
+  eventType             String              @map("event_type")
+  entityType            String              @map("entity_type")
+  entityId              String              @map("entity_id")
+  eventData             Json?               @map("event_data")
+  
+  // Event metadata
+  source                String              @default("system")
+  sourceIp              String?             @map("source_ip")
+  userAgent             String?             @map("user_agent")
+  
+  // Processing status
+  status                String              @default("pending")
+  processedAt           DateTime?           @map("processed_at")
+  errorMessage          String?             @map("error_message")
+  retryCount            Int                 @default(0) @map("retry_count")
+  
+  occurredAt            DateTime            @default(now()) @map("occurred_at")
+  createdAt             DateTime            @default(now()) @map("created_at")
+  
+  // Relations
+  user                  User?               @relation("UserEventLogs", fields: [userId], references: [id], onDelete: SetNull)
+  
+  @@map("event_log")
+  @@index([userId], name: "idx_user_events")
+  @@index([eventType], name: "idx_event_type_eventlog")
+  @@index([entityType], name: "idx_entity_type")
+  @@index([entityId], name: "idx_entity_id")
+  @@index([occurredAt], name: "idx_occurred_at_eventlog")
+  @@index([status], name: "idx_event_status")
+}

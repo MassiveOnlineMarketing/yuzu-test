@@ -1,0 +1,56 @@
+{
+  "name": "@repo/database",
+  "version": "1.0.0",
+  "description": "Database schemas, migrations, and ORM configuration (Prisma)",
+  "keywords": ["prisma", "database", "postgresql", "crm", "yuzu", "orm"],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "prisma/schema.prisma",
+    "README.md",
+    "MIGRATION_GUIDE.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.js"
+    },
+    "./schemas": {
+      "types": "./dist/schemas.d.ts",
+      "import": "./dist/schemas.js",
+      "require": "./dist/schemas.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts", 
+      "import": "./dist/client.js",
+      "require": "./dist/client.js"
+    }
+  },
+  "scripts": {
+    "prisma:generate": "node ./scripts/prisma-with-root-env.js generate --schema=prisma/schema.prisma",
+    "prisma:migrate": "node ./scripts/prisma-with-root-env.js migrate dev --schema=prisma/schema.prisma",
+    "prisma:studio": "node ./scripts/prisma-with-root-env.js studio --schema=prisma/schema.prisma",
+    "prisma:push": "node ./scripts/prisma-with-root-env.js db push --schema=prisma/schema.prisma",
+    "prisma:seed": "node ./scripts/prisma-with-root-env.js db seed --schema=prisma/schema.prisma",
+    "prisma:reset": "node ./scripts/prisma-with-root-env.js migrate reset --schema=prisma/schema.prisma",
+    "seed": "node ./scripts/prisma-with-root-env.js db seed --schema=prisma/schema.prisma",
+    "build": "node ./scripts/prisma-with-root-env.js generate --schema=prisma/schema.prisma && tsc -b",
+    "dev": "tsc -b --watch",
+    "test": "node -e \"const db = require('./dist/index.js'); console.log('✅ Package exports working:', !!db.prisma); console.log('✅ ValidationSchemas available:', !!db.ValidationSchemas);\"",
+    "clean": "rm -rf dist",
+    "postinstall": "node ./scripts/prisma-with-root-env.js generate --schema=prisma/schema.prisma"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.16.2",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "@repo/eslint-config": "workspace:*",
+    "prisma": "^6.16.2",
+    "tsx": "^4.20.5",
+    "typescript": "^5.8.3"
+  }
+}
