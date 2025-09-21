@@ -58,13 +58,13 @@ pnpm db:seed
 # Start all services in development mode
 pnpm dev
 
-# Or start individual packages
-pnpm --filter @yuzu/crm-core dev
-pnpm --filter @yuzu/crm-api dev
+# Or start individual apps/packages
+pnpm --filter api dev              # Next.js API app
+pnpm --filter @yuzu/crm-core dev   # Core library
 ```
 
 **Services will be available at**:
-- API Server: `http://localhost:3001`
+- Next.js API: `http://localhost:3000/api`
 - CLI: `pnpm yuzu-crm --help`
 
 ## Scenario 1: Basic Lead Progression Flow
@@ -453,8 +453,8 @@ pnpm yuzu-crm scoring calculate \
 ### Using the REST API
 
 ```bash
-# Create contact via API
-curl -X POST http://localhost:3001/contacts \
+# Create contact via Next.js API
+curl -X POST http://localhost:3000/api/contacts \
   -H "Content-Type: application/json" \
   -H "X-Tenant-ID: 550e8400-e29b-41d4-a716-446655440000" \
   -H "X-API-Key: your-api-key" \
@@ -464,8 +464,8 @@ curl -X POST http://localhost:3001/contacts \
     "source": "ai_conversation"
   }'
 
-# Analyze progression via API
-curl -X POST http://localhost:3001/progression/analyze \
+# Analyze progression via Next.js API
+curl -X POST http://localhost:3000/api/progression/analyze \
   -H "Content-Type: application/json" \
   -H "X-Tenant-ID: 550e8400-e29b-41d4-a716-446655440000" \
   -H "X-API-Key: your-api-key" \

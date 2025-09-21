@@ -37,58 +37,60 @@
 - Include exact file paths in descriptions
 
 ## Path Conventions
-- **Single project**: `src/`, `tests/` at repository root
-- **Web app**: `backend/src/`, `frontend/src/`
-- **Mobile**: `api/src/`, `ios/src/` or `android/src/`
-- Paths shown below assume single project - adjust based on plan.md structure
+- **Yuzu Monorepo**: Constitutional compliance (max 3 packages per feature implementation)
+- **Domain Extension**: `packages/core/src/{domain}/` for new features  
+- **App Integration**: `apps/{app-name}/src/app/api/` for Next.js API routes
+- **Testing**: `packages/core/tests/{domain}/` for domain tests, `apps/{app-name}/tests/` for app tests
+- **Database**: `packages/database/prisma/` for schema changes
 
 ## Phase 3.1: Setup
-- [ ] T001 Create project structure per implementation plan
-- [ ] T002 Initialize [language] project with [framework] dependencies
-- [ ] T003 [P] Configure linting and formatting tools
+- [ ] T001 Extend packages/core/src/ with new {domain} folder structure
+- [ ] T002 Update packages/database/prisma/schema.prisma with new entities
+- [ ] T003 [P] Configure domain-specific linting in packages/core/src/{domain}/
 
 ## Phase 3.2: Tests First (TDD) ⚠️ MUST COMPLETE BEFORE 3.3
 **CRITICAL: These tests MUST be written and MUST FAIL before ANY implementation**
-- [ ] T004 [P] Contract test POST /api/users in tests/contract/test_users_post.py
-- [ ] T005 [P] Contract test GET /api/users/{id} in tests/contract/test_users_get.py
-- [ ] T006 [P] Integration test user registration in tests/integration/test_registration.py
-- [ ] T007 [P] Integration test auth flow in tests/integration/test_auth.py
+- [ ] T004 [P] Contract test POST /api/v1/{entity} in apps/{app}/tests/contract/test_{entity}_post.ts
+- [ ] T005 [P] Contract test GET /api/v1/{entity}/{id} in apps/{app}/tests/contract/test_{entity}_get.ts
+- [ ] T006 [P] Integration test {domain} flow in packages/core/tests/{domain}/integration/test_{domain}_flow.ts
+- [ ] T007 [P] CLI interface test in packages/core/tests/{domain}/cli/test_{domain}_cli.ts
 
 ## Phase 3.3: Core Implementation (ONLY after tests are failing)
-- [ ] T008 [P] User model in src/models/user.py
-- [ ] T009 [P] UserService CRUD in src/services/user_service.py
-- [ ] T010 [P] CLI --create-user in src/cli/user_commands.py
-- [ ] T011 POST /api/users endpoint
-- [ ] T012 GET /api/users/{id} endpoint
-- [ ] T013 Input validation
-- [ ] T014 Error handling and logging
+- [ ] T008 [P] {Entity} model in packages/core/src/{domain}/models/{entity}.ts
+- [ ] T009 [P] {Domain}Service in packages/core/src/{domain}/services/{domain}-service.ts
+- [ ] T010 [P] CLI commands in packages/core/src/{domain}/cli/{domain}-commands.ts
+- [ ] T011 Next.js API route POST /api/v1/{entity} in apps/{app}/src/app/api/v1/{entity}/route.ts
+- [ ] T012 Next.js API route GET /api/v1/{entity}/[id] in apps/{app}/src/app/api/v1/{entity}/[id]/route.ts
+- [ ] T013 Zod validation schemas in packages/core/src/{domain}/types/{entity}-schema.ts
+- [ ] T014 Error handling and logging in packages/core/src/{domain}/lib/error-handling.ts
 
 ## Phase 3.4: Integration
-- [ ] T015 Connect UserService to DB
-- [ ] T016 Auth middleware
-- [ ] T017 Request/response logging
-- [ ] T018 CORS and security headers
+- [ ] T015 Connect {Domain}Service to Prisma database client
+- [ ] T016 Multi-tenant middleware in apps/{app}/src/middleware.ts
+- [ ] T017 Request/response logging middleware
+- [ ] T018 CORS and security headers for API routes
 
 ## Phase 3.5: Polish
-- [ ] T019 [P] Unit tests for validation in tests/unit/test_validation.py
-- [ ] T020 Performance tests (<200ms)
-- [ ] T021 [P] Update docs/api.md
-- [ ] T022 Remove duplication
-- [ ] T023 Run manual-testing.md
+- [ ] T019 [P] Unit tests for domain models in packages/core/tests/{domain}/unit/test_{entity}-model.ts
+- [ ] T020 Performance tests (API <200ms, service <100ms)
+- [ ] T021 [P] Update README.md and domain documentation
+- [ ] T022 Remove code duplication and optimize imports
+- [ ] T023 Run quickstart.md validation scenarios
 
 ## Dependencies
 - Tests (T004-T007) before implementation (T008-T014)
-- T008 blocks T009, T015
-- T016 blocks T018
-- Implementation before polish (T019-T023)
+- T008 (models) blocks T009 (services), T015 (database integration)
+- T002 (schema) blocks T008 (models), T015 (database)
+- T016 (middleware) blocks T018 (security)
+- Implementation (T008-T018) before polish (T019-T023)
 
 ## Parallel Example
 ```
-# Launch T004-T007 together:
-Task: "Contract test POST /api/users in tests/contract/test_users_post.py"
-Task: "Contract test GET /api/users/{id} in tests/contract/test_users_get.py"
-Task: "Integration test registration in tests/integration/test_registration.py"
-Task: "Integration test auth in tests/integration/test_auth.py"
+# Launch T004-T007 together (all different test files):
+Task: "Contract test POST /api/v1/{entity} in apps/{app}/tests/contract/test_{entity}_post.ts"
+Task: "Contract test GET /api/v1/{entity}/{id} in apps/{app}/tests/contract/test_{entity}_get.ts"
+Task: "Integration test {domain} flow in packages/core/tests/{domain}/integration/test_{domain}_flow.ts"
+Task: "CLI interface test in packages/core/tests/{domain}/cli/test_{domain}_cli.ts"
 ```
 
 ## Notes

@@ -49,19 +49,21 @@
 - Schema-per-tenant: Complex database management at scale
 - Database-per-tenant: Resource intensive, difficult migrations
 
-### 4. API Architecture: REST vs GraphQL
+### 4. API Architecture: Next.js API Routes vs Express.js
 
-**Decision**: RESTful API with OpenAPI specification
+**Decision**: Next.js API Routes with RESTful design
 **Rationale**:
-- Simpler caching strategies for lead progression endpoints
-- Better tooling ecosystem for CLI interface requirements
-- Easier integration with existing CRM systems
-- Clear resource-based operations for CRUD operations
-- Constitutional requirement for versioning via headers
+- Integrated with monorepo structure (apps/api)
+- Built-in TypeScript support and optimizations
+- Simpler deployment and scaling with Vercel/similar platforms
+- Better integration with potential frontend components
+- Still follows RESTful principles with OpenAPI specification
+- Easier development setup within existing Next.js ecosystem
 
 **Alternatives considered**:
+- Express.js: Separate service, more complex deployment
 - GraphQL: Overkill for CRUD-heavy lead management operations
-- RPC-style: Less standardized, harder to document
+- Fastify: Less ecosystem integration, more manual setup
 
 ### 5. Real-time Score Updates Architecture
 
@@ -192,13 +194,14 @@ yuzu-crm activities list --entity-id=<id> --format=table
 
 ## Framework Integration Research
 
-### Express.js Best Practices
+### Next.js API Routes Best Practices
 
-**Middleware Stack**:
-- Helmet.js for security headers
-- express-rate-limit for API protection
-- compression for response optimization
-- morgan for request logging
+**Middleware & Configuration**:
+- Built-in CORS handling and security headers
+- Rate limiting via middleware or edge functions
+- Built-in compression and optimization
+- Structured logging with Next.js built-in logging
+- API route organization by feature/resource
 
 ### TypeScript Configuration
 

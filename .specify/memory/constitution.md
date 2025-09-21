@@ -146,17 +146,41 @@ No implementation code shall be written before:
 - Use dependency injection for external dependencies
 - Interfaces defined in inner layers, implemented in outer layers
 
-### Section 5.3: Monorepo Organization
+### Section 5.3: Repository Growth Standards
+
+**Growth Strategy**: Start constitutional (max 3 packages), evolve to target architecture
+
+#### **Phase 1: Constitutional Foundation (≤3 packages)**
+```
+packages/
+├── core/           # All business domains (crm/, campaigns/, ai-agents/, etc.)
+├── database/       # Schemas, migrations, client
+└── ui/            # UI components (if needed)
+```
+
+#### **Target Architecture (Future Growth)**
 ```
 yuzu/
-├── apps/                   # Next.js applications
-├── packages/              # Shared libraries
-├── services/              # Microservices (Node.js)
-├── integrations/          # External service integrations
-├── python-services/       # Python ML services
-├── tools/                 # Development tools
-└── infrastructure/        # Infrastructure as code
+├── apps/                    # Applications (dashboard, website, api)
+├── packages/               # Shared libraries (core, ui, database, types, utils)
+├── services/               # Microservices (lead-discovery, email-marketing, etc.)
+├── integrations/           # External APIs (salesforce, hubspot, apollo, etc.)
+├── python-services/        # ML & AI services (scoring, analysis, training)
+├── infrastructure/         # IaC, docker, monitoring
+└── tools/                 # Dev tools, configs, scripts
 ```
+
+#### **Migration Rules**
+1. **Start**: All domains in `packages/core/src/{domain}/`
+2. **Extract**: When `packages/core` >50MB or >10 domains
+3. **Maintain**: Constitutional compliance during extraction
+4. **Preserve**: Library-first architecture through all phases
+
+#### **Service Extraction Criteria**
+- Package size >50MB
+- Independent deployment needs
+- Different technology stack requirements (Python ML services)
+- External integration complexity requires isolation
 
 ---
 

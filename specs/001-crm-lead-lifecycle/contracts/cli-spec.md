@@ -27,7 +27,7 @@ The CRM CLI provides text-based access to all lead lifecycle functionality, enab
 ```yaml
 # ~/.yuzu-crm/config.yaml
 default_tenant_id: "550e8400-e29b-41d4-a716-446655440000"
-api_base_url: "https://api.yuzu.com/v1"
+api_base_url: "https://yuzu.com/api/v1"
 api_key: "${YUZU_API_KEY}"
 default_format: "table"
 ```

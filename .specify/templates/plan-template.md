@@ -120,6 +120,12 @@
 - [ ] Framework features used directly (no unnecessary abstractions)
 - [ ] Additional complexity documented and justified
 
+### Repository Growth Standards Check
+- [ ] Constitutional foundation approach (≤3 packages) followed
+- [ ] Domain placement follows packages/core/src/{domain}/ pattern per migration rules
+- [ ] Target architecture alignment maintained for future growth
+- [ ] Service extraction criteria documented for future scaling
+
 ### Integration-First Testing Check (if applicable to feature)
 - [ ] Integration tests for lead lifecycle progression
 - [ ] Real databases preferred over mocks where possible
@@ -141,42 +147,37 @@ specs/[###-feature]/
 
 ### Source Code (repository root)
 ```
-# Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+# Yuzu Constitutional Monorepo Architecture
+# Phase 1: Constitutional Foundation (≤3 packages)
+apps/
+├── [app-name]/              # Next.js applications (extend existing)
+│   ├── src/app/api/         # API routes (thin wrappers over @yuzu/core)
+│   └── tests/               # App-specific integration tests
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+packages/
+├── core/                    # @yuzu/core - EXTEND with new domains
+│   ├── src/
+│   │   ├── [domain]/        # NEW: Feature domain (e.g., crm/, campaigns/, ai-agents/)
+│   │   │   ├── models/      # Domain models & business logic
+│   │   │   ├── services/    # Domain services
+│   │   │   ├── types/       # Domain interfaces
+│   │   │   └── cli/         # CLI command handlers
+│   │   └── lib/             # Cross-domain utilities
+│   ├── tests/[domain]/      # Domain-specific tests
+│   └── bin/yuzu-[domain]    # CLI entrypoint
+├── database/                # @yuzu/database - EXTEND schemas
+│   ├── prisma/schema.prisma # Extended with new entities
+│   └── src/client.ts        # Database client & types
+└── ui/                      # @yuzu/ui (existing - extend if needed)
 
-# Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure]
+# Target Architecture (Future Growth - when >3 packages needed)
+# See constitution Article V, Section 5.3 for migration rules
+services/                    # Microservices (when core >50MB)
+integrations/               # External service integrations
+python-services/            # ML & AI services
 ```
 
-**Structure Decision**: [DEFAULT to Option 1 unless Technical Context indicates web/mobile app]
+**Structure Decision**: Yuzu Constitutional Monorepo - Domain extension within existing packages
 
 ## Phase 0: Outline & Research
 1. **Extract unknowns from Technical Context** above:
