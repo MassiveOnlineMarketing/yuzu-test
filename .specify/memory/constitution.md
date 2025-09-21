@@ -12,107 +12,428 @@ Templates requiring updates:
 Follow-up TODOs: ✅ Updated plan-template.md with SDD constitutional checks for Library-First, CLI interfaces, and Architectural Simplicity
 -->
 
-# Yuzu Constitution
+# 🏛️ Yuzu Development Constitution
 
-## Core Principles
+**Version:** 1.0
+**Effective Date:** September 2025
+**Status:** Immutable Principles
+**Scope:** All Yuzu Platform Development
 
-### I. AI-First Development
-Every feature MUST integrate intelligent automation as its foundation. Manual processes are deprecated unless justified by compliance, legal, or technical constraints. AI capabilities include: conversation agents, lead qualification, sentiment analysis, predictive scoring, and automated decision-making. All AI systems MUST be transparent, auditable, and include human oversight mechanisms.
+---
 
-**Rationale**: Yuzu competes through intelligent automation that scales beyond manual capacity while maintaining authenticity in customer relationships.
+## 🎯 Purpose
 
-### II. Ethical Lead Management
-Lead data handling MUST respect consent, transparency, and value exchange. No deceptive practices in lead acquisition. All AI-driven communications MUST identify as automated when legally required. Lead scoring algorithms MUST be bias-free and regularly audited. Prospect opt-out requests MUST be honored immediately and across all channels.
+This constitution establishes the immutable principles that govern all development within the Yuzu platform. These principles ensure consistency, quality, and architectural integrity across all features, services, and applications.
 
-**Rationale**: Sustainable growth requires trust and ethical practices that enhance rather than exploit customer relationships.
+---
 
-### III. User Privacy Protection (NON-NEGOTIABLE)
-All personal data MUST be encrypted at rest and in transit. Implement privacy-by-design principles in all features. GDPR, CCPA, and applicable privacy laws MUST be fully complied with. Data retention policies MUST be clearly defined and automatically enforced. User consent MUST be granular and easily revocable.
+## Article I: Library-First Principle
 
-**Rationale**: Privacy violations risk business existence and customer trust. Non-negotiable means immediate development halt if violated.
+**Every feature in Yuzu MUST begin its existence as a standalone library.**
 
-### IV. Scalable SaaS Architecture
-All services MUST be horizontally scalable and stateless where possible. Database design MUST support multi-tenancy with strict data isolation. API design MUST follow RESTful principles with versioning strategy. Infrastructure MUST support auto-scaling based on demand. All external integrations MUST be resilient to failures with circuit breaker patterns.
+### Section 1.1: Implementation Requirements
+- No feature shall be implemented directly within application code without first being abstracted into a reusable library component
+- All libraries MUST be published as separate npm packages with proper versioning
+- Libraries MUST have clear boundaries and minimal dependencies
+- Libraries MUST be framework-agnostic when possible
+
+### Section 1.2: Package Structure
+- All libraries MUST be placed in `/packages/` directory
+- Package naming convention: `@yuzu/[feature-name]`
+- Example: `@yuzu/crm-core`, `@yuzu/lead-enrichment`, `@yuzu/email-marketing`
+
+---
+
+## Article II: CLI Interface Mandate
+
+**All libraries MUST expose their functionality through command-line interfaces.**
+
+### Section 2.1: CLI Requirements
+- Accept text as input (via stdin, arguments, or files)
+- Produce text as output (via stdout)
+- Support JSON format for structured data exchange
+- Provide `--help` documentation for all commands
+- Follow conventional CLI patterns (flags, subcommands, etc.)
+
+### Section 2.2: Observability & Testing
+- All functionality MUST be accessible and verifiable through text-based interfaces
+- No opaque classes or hidden functionality
+- CLI interfaces enable automated testing and monitoring
+
+---
+
+## Article III: Test-First Imperative
+
+**All implementation MUST follow strict Test-Driven Development.**
+
+### Section 3.1: NON-NEGOTIABLE Requirements
+No implementation code shall be written before:
+1. Unit tests are written
+2. Tests are validated and approved by the user
+3. Tests are confirmed to FAIL (Red phase)
+
+### Section 3.2: Testing Standards
+- Real database integration tests preferred over mocks
+- Contract tests mandatory before implementation
+- Test coverage minimum: 90% for core business logic
+- Integration tests MUST use realistic environments
+
+---
+
+## Article IV: Scalable SaaS Architecture
+
+**All services MUST be horizontally scalable and built for multi-tenant SaaS operations.**
+
+### Section 4.1: Scalability Requirements
+- All services MUST be horizontally scalable and stateless where possible
+- Database design MUST support multi-tenancy with strict data isolation
+- API design MUST follow RESTful principles with versioning strategy
+- Infrastructure MUST support auto-scaling based on demand
+- All external integrations MUST be resilient to failures with circuit breaker patterns
 
 **Rationale**: SaaS success requires elastic scaling to handle varying customer loads without manual intervention.
 
-### V. Performance Optimization
-Response times MUST be under 200ms for API endpoints and under 2 seconds for UI interactions. Database queries MUST be optimized with proper indexing and query analysis. AI model inference MUST complete within 500ms for real-time conversation features. All performance metrics MUST be continuously monitored with alerting thresholds.
+### Section 4.2: Technology Stack Standards
+**Core Technologies:**
+- **Runtime**: Node.js ≥18
+- **Language**: TypeScript 5.8+
+- **Package Manager**: pnpm 9.0+
+- **Monorepo Tool**: Turborepo
+- **Build System**: Turbo + native TypeScript compiler
 
-**Rationale**: Performance directly impacts user experience and competitive advantage in real-time conversation scenarios.
+**Database & ORM:**
+- **Primary Database**: PostgreSQL with multi-tenant schema design
+- **ORM**: Prisma 6.16+ with tenant isolation
+- **Validation**: Zod schemas for all data models
+- **Migrations**: Prisma migrate with version control
 
-### VI. Library-First Architecture
-All features MUST begin as standalone libraries before application integration. No feature shall be implemented directly within application code without first being abstracted into a reusable library component. Libraries MUST be self-contained, independently testable, and have clear purpose definitions. Organizational-only libraries without clear functional purpose are prohibited.
+**Frontend Stack:**
+- **Framework**: Next.js 15+
+- **React Version**: React 19+
+- **Styling**: Tailwind CSS 4.0+
+- **UI Components**: Shadcn/ui or equivalent design system
 
-**Rationale**: Ensures modular, reusable code architecture that supports both current implementation and future platform extensions.
+**AI & Integrations:**
+- **AI SDK**: Vercel AI SDK 5.0+
+- **LLM Provider**: OpenAI (primary), with provider abstraction
+- **HTTP Client**: Native fetch or framework-provided client
 
-### VII. CLI Interface Requirements
-Every library MUST expose functionality via command-line interface following text in/out protocol: stdin/arguments → stdout, errors → stderr. All CLI interfaces MUST support both JSON and human-readable formats. This ensures observability, testability, and integration capabilities across all system components.
+### Section 4.3: API Design Standards
+- All APIs MUST follow RESTful design principles with consistent resource naming
+- API versioning MUST use header-based versioning strategy
+- Rate limiting MUST be implemented to prevent abuse
+- Authentication MUST use OAuth 2.0 or equivalent secure protocols
+- API documentation MUST be auto-generated and include interactive examples
+- Response formats MUST be consistent with standardized error codes and messages
+- Pagination MUST be implemented for collection endpoints
+- Caching strategies MUST be implemented for frequently accessed data
 
-**Rationale**: CLI interfaces provide universal testability and debugging capabilities essential for complex AI-driven systems.
+---
 
-### VIII. Test-First Development (NON-NEGOTIABLE)
-TDD is mandatory with strict enforcement: Tests MUST be written before implementation, user-approved, and confirmed to FAIL before any implementation begins. Red-Green-Refactor cycle is strictly enforced. No exceptions allowed - this is fundamental to system reliability.
+## Article V: Architecture Principles
 
-**Rationale**: AI systems require rigorous testing to ensure reliable qualification, scoring, and customer interactions.
+**Yuzu follows Clean Architecture principles with clear separation of concerns.**
 
-### IX. Architectural Simplicity
-Start simple with YAGNI (You Aren't Gonna Need It) principles. Maximum 3 services/projects for initial implementation. Additional complexity requires documented justification in implementation plans. Avoid premature optimization and speculative features. Use framework features directly rather than creating unnecessary abstractions.
+### Section 5.1: Layer Structure
+- **Entities**: Core business logic (domain models)
+- **Use Cases**: Application business rules
+- **Interface Adapters**: Controllers, presenters, gateways
+- **Frameworks & Drivers**: External interfaces, databases, web frameworks
+
+### Section 5.2: Dependency Rules
+- Dependencies point inward (toward business logic)
+- Inner layers never depend on outer layers
+- Use dependency injection for external dependencies
+- Interfaces defined in inner layers, implemented in outer layers
+
+### Section 5.3: Monorepo Organization
+```
+yuzu/
+├── apps/                   # Next.js applications
+├── packages/              # Shared libraries
+├── services/              # Microservices (Node.js)
+├── integrations/          # External service integrations
+├── python-services/       # Python ML services
+├── tools/                 # Development tools
+└── infrastructure/        # Infrastructure as code
+```
+
+---
+
+## Article VI: Security & Compliance
+
+**Security and data protection are foundational requirements.**
+
+### Section 6.1: Data Protection
+- All sensitive data MUST be encrypted at rest and in transit
+- No plaintext passwords or secrets in code
+- Logging MUST never contain PII (Personally Identifiable Information)
+- GDPR compliance mandatory for all customer data handling
+
+### Section 6.2: Secret Management
+- Environment variables for all configuration
+- Use proper secret management (never commit secrets)
+- API keys and tokens MUST be rotated regularly
+- Separate environments for development, staging, production
+
+### Section 6.3: Audit Trail Requirements
+- All data mutations MUST be logged with timestamp and user
+- Lead progression events MUST maintain complete audit trail
+- Activity tracking mandatory for compliance and debugging
+
+---
+
+## Article VII: Architectural Simplicity
+
+**Start simple with YAGNI principles - complexity is the enemy of maintainable AI systems.**
+
+### Section 7.1: Simplicity Requirements
+- Maximum 3 services/projects for initial implementation
+- Additional complexity requires documented justification in implementation plans
+- YAGNI (You Aren't Gonna Need It) principles strictly enforced
+- Avoid premature optimization and speculative features
+- Use framework features directly rather than creating unnecessary abstractions
 
 **Rationale**: Complex AI-driven systems are inherently complex - infrastructure must remain simple to maintain focus on business logic.
 
-## Data Governance
+### Section 7.2: YAGNI Enforcement
+- No future-proofing beyond known requirements
+- No abstractions until third concrete use case
+- Delete unused code aggressively during reviews
+- Prefer composition over inheritance
+- Measure and monitor cyclomatic complexity
 
-All customer data MUST be classified as: Public, Internal, Confidential, or Restricted. Data access controls MUST follow least-privilege principles with role-based permissions. Data anonymization MUST be implemented for analytics and testing environments. Regular data audits MUST verify compliance with retention and deletion policies. Cross-border data transfers MUST comply with applicable data sovereignty laws.
+### Section 7.3: Framework Trust
+- Trust mature frameworks (Next.js, Prisma, React)
+- Don't wrap framework APIs unless absolutely necessary
+- Prefer framework conventions over custom patterns
+- Single model representation (avoid unnecessary mapping layers)
 
-Data quality standards include: real-time validation, duplicate detection, enrichment accuracy metrics, and source attribution. All data integrations MUST include error handling, retry logic, and data integrity checks.
+---
 
-## Integration-First Testing Standards
+## Article VIII: Test-First Development (NON-NEGOTIABLE)
 
-Focus areas requiring integration tests: lead lifecycle progression, AI conversation handoffs, multi-channel communication, campaign-to-conversation transitions, CRM synchronization. Prefer real databases over mocks, actual service instances over stubs. Contract tests are mandatory before implementation.
+**TDD is mandatory with strict enforcement - this is fundamental to system reliability.**
 
-Integration testing MUST validate complete workflows: email campaign → response detection → AI handover → lead qualification → CRM updates. All external service integrations MUST include failure scenarios and recovery procedures.
+### Section 8.1: Strict TDD Requirements
+Tests MUST be written before implementation with no exceptions:
+1. Tests MUST be written first
+2. Tests MUST be user-approved before implementation begins
+3. Tests MUST be confirmed to FAIL (Red phase) before implementation
+4. Red-Green-Refactor cycle is strictly enforced
 
-## API Design Standards
+**Rationale**: AI systems require rigorous testing to ensure reliable qualification, scoring, and customer interactions.
 
-All APIs MUST follow RESTful design principles with consistent resource naming. API versioning MUST use header-based versioning strategy. Rate limiting MUST be implemented to prevent abuse. Authentication MUST use OAuth 2.0 or equivalent secure protocols. API documentation MUST be auto-generated and include interactive examples.
+### Section 8.2: Testing Hierarchy
+- Contract tests define external interfaces
+- Integration tests verify real-world workflows
+- Unit tests validate individual components
+- End-to-end tests confirm complete user journeys
+- All tests MUST use realistic data and environments where possible
 
-Response formats MUST be consistent with standardized error codes and messages. Pagination MUST be implemented for collection endpoints. Caching strategies MUST be implemented for frequently accessed data. API monitoring MUST track usage patterns, error rates, and performance metrics.
+---
 
-## Multi-Channel Communication
+## Article IX: Monitoring & Observability
 
-All customer communication channels MUST maintain consistent messaging and branding. Channel selection MUST be based on customer preference and message context. Message delivery MUST include failure handling and retry mechanisms. Conversation context MUST be preserved across channel switches.
+**All systems MUST be observable and monitorable.**
 
-Unipile integration MUST handle bidirectional communication for: WhatsApp, LinkedIn, Instagram, Twitter, and Facebook. Message routing MUST be intelligent based on channel availability and customer response patterns. All channels MUST support rich media and interactive elements where technically possible.
+### Section 9.1: Required Monitoring
+- **Error Tracking**: Sentry for all applications and services
+- **Logging**: Structured JSON logging with consistent format
+- **Metrics**: Performance and business metrics collection
+- **Health Checks**: All services MUST expose health endpoints
 
-## Conversation Quality Assurance
+### Section 9.2: Logging Standards
+```typescript
+// Required log structure
+interface LogEntry {
+  timestamp: string;
+  level: 'error' | 'warn' | 'info' | 'debug';
+  message: string;
+  service: string;
+  userId?: string; // Never PII
+  traceId?: string;
+  metadata?: Record<string, any>; // Never PII
+}
+```
 
-AI conversation quality MUST be monitored through: response relevance scoring, conversation completion rates, customer satisfaction metrics, and successful outcome tracking. Human oversight MUST review conversation logs for quality and compliance. Training data MUST be continuously updated based on successful interactions.
+### Section 9.3: Performance Requirements
+- API responses MUST be ≤200ms for 95th percentile
+- AI inference MUST be ≤500ms for 95th percentile
+- Database queries MUST be ≤100ms for 95th percentile
+- Page load times MUST be ≤2s for 95th percentile
 
-Conversation escalation MUST occur when: AI confidence drops below thresholds, customer explicitly requests human help, conversation context becomes too complex, or compliance issues are detected. All escalations MUST preserve full conversation context for seamless handoffs.
+---
 
-## Lead Qualification Standards
+## Article X: Data Governance & Privacy
 
-All lead scoring algorithms MUST be configurable by business model and target market. BANT (Budget, Authority, Need, Timeline) qualification MUST be consistently applied across all conversation channels. Lead progression rules MUST be transparent and auditable with clear scoring criteria. False positive and false negative rates MUST be tracked and optimized continuously.
+**All customer data MUST be handled with highest security and privacy standards.**
 
-Lead scoring profiles MUST support multiple business models: enterprise-focused, startup-focused, healthcare-compliant, and developer-tools-specific. Each profile MUST include customizable weights for company size, funding stage, industry, technology stack, and geographic preferences.
+### Section 10.1: Data Classification
+- All customer data MUST be classified as: Public, Internal, Confidential, or Restricted
+- Data access controls MUST follow least-privilege principles with role-based permissions
+- Data anonymization MUST be implemented for analytics and testing environments
+- Regular data audits MUST verify compliance with retention and deletion policies
+- Cross-border data transfers MUST comply with applicable data sovereignty laws
 
-## Campaign Management Ethics
+### Section 10.2: Data Quality Standards
+- Real-time validation for all data inputs
+- Duplicate detection and prevention mechanisms
+- Enrichment accuracy metrics and monitoring
+- Source attribution for all data points
+- Error handling, retry logic, and data integrity checks for all integrations
 
-Email campaign sequences MUST include clear unsubscribe mechanisms in every message. Campaign personalization MUST be accurate and not deceptive. AI handover from campaigns to conversations MUST maintain context and respect customer intent. Campaign performance metrics MUST include ethical compliance indicators alongside conversion metrics.
+---
 
-Multi-channel campaign orchestration MUST respect customer channel preferences and avoid overwhelming prospects. Campaign attribution MUST be transparent and support accurate ROI measurement without invasive tracking practices.
+## Article XI: Multi-Channel Communication Standards
 
-## Machine Learning Governance
+**All customer communication channels MUST maintain consistency and quality.**
 
-ML models MUST be trained on diverse and representative data to avoid bias. Model predictions MUST be interpretable and auditable by human operators. Continuous learning MUST include feedback loops to identify and correct prediction errors. ML model performance MUST be monitored for drift and retrained as needed.
+### Section 11.1: Channel Management
+- Consistent messaging and branding across all channels
+- Channel selection based on customer preference and message context
+- Message delivery with failure handling and retry mechanisms
+- Conversation context preservation across channel switches
 
-Multi-level ML architecture MUST support: system-wide patterns, company-specific models, and real-time conversation analysis. ML predictions MUST never fully replace human judgment for high-stakes decisions like opportunity creation or customer communication.
+### Section 11.2: Unipile Integration Requirements
+- Bidirectional communication for: WhatsApp, LinkedIn, Instagram, Twitter, Facebook
+- Intelligent message routing based on channel availability and customer response patterns
+- Rich media and interactive element support where technically possible
+- Real-time synchronization across all connected channels
 
-## Governance
+---
 
-Constitution supersedes all other development practices and guidelines. All feature development MUST verify compliance with constitutional principles during planning, development, and review phases. Breaking changes to core principles require formal amendment process with stakeholder approval and migration planning.
+## Article XII: Lead Qualification & Scoring Standards
 
-Code reviews MUST include constitutional compliance checks. Architecture decisions MUST document how they align with scalable SaaS principles. AI implementations MUST include ethical impact assessments. Performance requirements MUST be verified through automated testing.
+**All lead qualification MUST be transparent, auditable, and configurable.**
+
+### Section 12.1: BANT Qualification Standards
+- BANT (Budget, Authority, Need, Timeline) consistently applied across all channels
+- Lead progression rules MUST be transparent and auditable with clear scoring criteria
+- False positive and false negative rates tracked and optimized continuously
+- Configurable scoring algorithms by business model and target market
+
+### Section 12.2: Scoring Profiles
+Lead scoring profiles MUST support multiple business models:
+- Enterprise-focused: Large company preference, longer sales cycles
+- Startup-focused: Early-stage company preference, faster decision making
+- Healthcare-compliant: Compliance-focused scoring, regulatory awareness
+- Developer-tools-specific: Technical decision maker focus, product-led growth
+
+Each profile MUST include customizable weights for:
+- Company size and growth stage
+- Funding stage and financial health
+- Industry and geographic preferences
+- Technology stack and integration capabilities
+
+---
+
+## Article XIII: AI & Machine Learning Governance
+
+**ML systems MUST be ethical, transparent, and continuously improved.**
+
+### Section 13.1: Model Training & Bias Prevention
+- ML models MUST be trained on diverse and representative data to avoid bias
+- Model predictions MUST be interpretable and auditable by human operators
+- Continuous learning with feedback loops to identify and correct prediction errors
+- ML model performance monitored for drift and retrained as needed
+
+### Section 13.2: Multi-Level ML Architecture
+- System-wide pattern recognition across all customers
+- Company-specific models for targeted qualification
+- Real-time conversation analysis and intent detection
+- ML predictions MUST never fully replace human judgment for high-stakes decisions
+
+### Section 13.3: Conversation Quality Assurance
+AI conversation quality monitored through:
+- Response relevance scoring and accuracy metrics
+- Conversation completion rates and successful outcomes
+- Customer satisfaction metrics and feedback loops
+- Human oversight and review of conversation logs
+
+---
+
+## Article XIV: Campaign Management Ethics
+
+**All marketing campaigns MUST be ethical, transparent, and compliant.**
+
+### Section 14.1: Ethical Campaign Standards
+- Clear unsubscribe mechanisms in every email message
+- Accurate personalization without deceptive practices
+- AI handover from campaigns to conversations MUST maintain context and respect customer intent
+- Campaign performance metrics MUST include ethical compliance indicators
+
+### Section 14.2: Multi-Channel Campaign Orchestration
+- Respect customer channel preferences and communication frequency limits
+- Avoid overwhelming prospects with excessive multi-channel touchpoints
+- Campaign attribution MUST be transparent and support accurate ROI measurement
+- No invasive tracking practices beyond necessary business functions
+
+---
+
+## Article XV: Integration-First Testing Standards
+
+**Focus on real-world integration testing over isolated unit tests.**
+
+### Section 15.1: Critical Integration Testing Areas
+- Lead lifecycle progression end-to-end flows
+- AI conversation handoffs and context preservation
+- Multi-channel communication synchronization
+- Campaign-to-conversation transitions
+- CRM synchronization and data consistency
+
+### Section 15.2: Testing Requirements
+- Prefer real databases over mocks for integration tests
+- Use actual service instances over stubs where possible
+- Contract tests mandatory before implementation
+- Complete workflow validation: email campaign → response → AI handover → qualification → CRM updates
+- All external service integrations MUST include failure scenarios and recovery procedures
+
+---
+
+## Amendment Process
+
+### Section 16.1: Constitutional Changes
+Modifications to this constitution require:
+- Explicit documentation of the rationale for change
+- Review and approval by project maintainers
+- Backwards compatibility assessment
+- Team consensus (unanimous for core principles)
+
+### Section 16.2: Version Control
+- All constitutional changes MUST be versioned
+- Changes tracked in git with detailed commit messages
+- Amendment history maintained in this document
+- Breaking changes require major version bump
+
+---
+
+## Enforcement
+
+### Section 17.1: Automated Enforcement
+- ESLint rules enforce code standards
+- TypeScript strict mode mandatory
+- Automated tests verify constitutional compliance
+- CI/CD pipeline enforces all requirements
+
+### Section 17.2: Code Review Process
+- All code MUST pass constitutional review
+- Two-person approval required for library changes
+- Architecture review required for new packages
+- Security review required for data handling changes
+
+---
+
+## Amendment History
+
+**Version 1.0** (September 2025)
+- Initial constitution established
+- Nine core articles defined
+- Technology stack standardized
+- Security and compliance requirements defined
+
+---
+
+*This constitution serves as the architectural DNA of the Yuzu platform, ensuring that every generated implementation maintains consistency, simplicity, and quality across all development efforts.*
 
 **Version**: 1.2.0 | **Ratified**: 2025-09-20 | **Last Amended**: 2025-09-20

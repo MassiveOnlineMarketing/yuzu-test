@@ -26,14 +26,14 @@
 **Alternatieven**: Express.js, Koa.js, Hapi.js
 **Trade-offs**: Kleiner ecosystem dan Express, maar betere performance en DX
 
-### PostgreSQL + Drizzle ORM
-**Beslissing**: PostgreSQL met Drizzle ORM
+### PostgreSQL + Prisma ORM
+**Beslissing**: PostgreSQL met Prisma ORM
 **Rationale**:
 - **JSONB support**: Flexible schema voor enriched data
 - **ACID compliance**: Data consistency voor financial/CRM data
 - **Performance**: Excellent query optimization en indexing
 - **Extensions**: PostGIS voor geographic data, pg_vector voor embeddings
-- **Drizzle benefits**: Type-safe queries, excellent TypeScript integration
+- **Prisma benefits**: Type-safe queries, excellent TypeScript integration
 
 **Alternatieven**: MongoDB (document-focused), MySQL (traditional), Prisma ORM
 **Trade-offs**: Meer complex dan document stores, maar betere data integrity

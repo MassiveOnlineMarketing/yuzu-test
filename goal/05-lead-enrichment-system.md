@@ -1005,7 +1005,7 @@ import { EnrichmentEngine, EnrichmentInput, EnrichmentConfig } from '../engine/e
 import { EnrichedLead } from '../types/enrichment.js';
 import { db } from '@yuzu/database';
 import { enrichedLeads } from '@yuzu/database/schema';
-import { eq } from 'drizzle-orm';
+import { eq } from 'prisma-orm';
 import { queueManager } from '@yuzu/queues';
 import { logger } from '@yuzu/shared/logger';
 
@@ -1318,7 +1318,7 @@ export async function enrichmentRoutes(app: FastifyInstance) {
 
 ```typescript
 // packages/database/src/schema/enrichment.ts
-import { pgTable, uuid, varchar, text, jsonb, timestamp, integer, decimal } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, varchar, text, jsonb, timestamp, integer, decimal } from 'prisma-orm/pg-core';
 
 export const enrichedLeads = pgTable('enriched_leads', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -1387,7 +1387,7 @@ export const enrichmentJobs = pgTable('enrichment_jobs', {
     "@yuzu/database": "workspace:*",
     "@yuzu/queues": "workspace:*",
     "fastify": "^4.24.0",
-    "drizzle-orm": "^0.29.0"
+    "prisma-orm": "^0.29.0"
   },
   "devDependencies": {
     "@types/node": "^20.8.0",

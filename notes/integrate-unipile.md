@@ -43,7 +43,7 @@ Here’s how the code would be placed in your repository structure:
 - **Example**:
   ```typescript
   // filepath: packages/database/src/schema/unipile.ts
-  import { pgTable, uuid, varchar, jsonb, timestamp } from 'drizzle-orm/pg-core';
+  import { pgTable, uuid, varchar, jsonb, timestamp } from 'prisma-orm/pg-core';
 
   export const unipileAccounts = pgTable('unipile_accounts', {
     id: uuid('id').primaryKey().defaultRandom(),

@@ -3364,7 +3364,7 @@ export class ProgressionRules {
 ```typescript
 import { Database } from '@repo/database';
 import { contacts, leads, opportunities, activities } from '@repo/database/schema';
-import { eq, and, not } from 'drizzle-orm';
+import { eq, and, not } from 'prisma-orm';
 import { 
   ILeadLifecycleService, 
   ProgressionContext, 

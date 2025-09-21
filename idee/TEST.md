@@ -922,18 +922,18 @@ export class CampaignOrchestrator {
   },
   "scripts": {
     "build": "tsup",
-    "generate": "drizzle-kit generate:pg --config=drizzle.config.ts",
+    "generate": "prisma-kit generate:pg --config=prisma.config.ts",
     "migrate": "tsx scripts/migrate.ts",
-    "studio": "drizzle-kit studio",
+    "studio": "prisma-kit studio",
     "seed": "tsx seeds/index.ts"
   },
   "dependencies": {
-    "drizzle-orm": "^0.29.0",
+    "prisma-orm": "^0.29.0",
     "postgres": "^3.4.0",
     "@yuzu/types": "workspace:*"
   },
   "devDependencies": {
-    "drizzle-kit": "^0.20.0",
+    "prisma-kit": "^0.20.0",
     "tsx": "^4.0.0"
   }
 }
@@ -977,8 +977,8 @@ import {
   decimal,
   index,
   foreignKey
-} from 'drizzle-orm/pg-core'
-import { createInsertSchema, createSelectSchema } from 'drizzle-zod'
+} from 'prisma-orm/pg-core'
+import { createInsertSchema, createSelectSchema } from 'prisma-zod'
 import { z } from 'zod'
 import { companies } from './companies'
 import { contacts } from './contacts'
@@ -2669,18 +2669,18 @@ export class CampaignOrchestrator {
   },
   "scripts": {
     "build": "tsup",
-    "generate": "drizzle-kit generate:pg --config=drizzle.config.ts",
+    "generate": "prisma-kit generate:pg --config=prisma.config.ts",
     "migrate": "tsx scripts/migrate.ts",
-    "studio": "drizzle-kit studio",
+    "studio": "prisma-kit studio",
     "seed": "tsx seeds/index.ts"
   },
   "dependencies": {
-    "drizzle-orm": "^0.29.0",
+    "prisma-orm": "^0.29.0",
     "postgres": "^3.4.0",
     "@yuzu/types": "workspace:*"
   },
   "devDependencies": {
-    "drizzle-kit": "^0.20.0",
+    "prisma-kit": "^0.20.0",
     "tsx": "^4.0.0"
   }
 }
@@ -2724,8 +2724,8 @@ import {
   decimal,
   index,
   foreignKey
-} from 'drizzle-orm/pg-core'
-import { createInsertSchema, createSelectSchema } from 'drizzle-zod'
+} from 'prisma-orm/pg-core'
+import { createInsertSchema, createSelectSchema } from 'prisma-zod'
 import { z } from 'zod'
 import { companies } from './companies'
 import { contacts } from './contacts'

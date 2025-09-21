@@ -1,8 +1,8 @@
 
-# Implementation Plan: CRM Foundation System
+# Implementation Plan: CRM Lead Lifecycle Management System
 
-**Branch**: `001-build-a-crm` | **Date**: 2025-09-20 | **Spec**: [spec.md](./spec.md)
-**Input**: Feature specification from `/specs/001-build-a-crm/spec.md`
+**Branch**: `001-crm-lead-lifecycle` | **Date**: 2025-09-21 | **Spec**: [spec.md](./spec.md)
+**Input**: Feature specification from `/specs/001-crm-lead-lifecycle/spec.md`
 
 ## Execution Flow (/plan command scope)
 ```
@@ -31,18 +31,18 @@
 - Phase 3-4: Implementation execution (manual or via tools)
 
 ## Summary
-Build a CRM foundation system with automatic contact→lead→opportunity progression using BANT qualification scoring. The system implements configurable business model profiles and real-time lead scoring with company enrichment data. Built as TypeScript libraries following constitutional library-first principles within existing monorepo structure using PostgreSQL database with Drizzle ORM.
+Implement a foundational CRM lead lifecycle management system that automatically progresses contacts through a structured sales pipeline (Contact → Lead → Opportunity) based on AI conversation analysis and BANT qualification scoring. The system processes ConversationAnalysis interface data from AI agents to detect business interest (≥70% confidence) for Contact→Lead progression and BANT scores (≥75 points) for Lead→Opportunity conversion, with complete audit trails and manual override capabilities.
 
 ## Technical Context
-- **Language/Version**: TypeScript 5.2.2 with Node.js 18+
-- **Primary Dependencies**: Express.js (API), Prisma ORM (database), Zod (validation), Jest (testing)
-- **Storage**: PostgreSQL with Prisma ORM (extends existing @yuzu/database package)
-- **Testing**: Jest with real database integration tests
-- **Target Platform**: Node.js server environment in monorepo
-- **Project Type**: monorepo packages - library + API service structure
-- **Performance Goals**: API response times <200ms, real-time lead scoring updates
-- **Constraints**: Constitutional compliance (library-first, CLI interfaces, TDD), max 3 packages
-- **Scale/Scope**: Multi-tenant SaaS with horizontal scaling, audit trails, privacy compliance
+**Language/Version**: TypeScript 5.2.2+ with Node.js 18+
+**Primary Dependencies**: Prisma ORM, Express.js, Jest, Zod for validation
+**Storage**: PostgreSQL with multi-tenant schema design via Prisma ORM
+**Testing**: Jest with real database integration testing
+**Target Platform**: Node.js server environment with horizontal scaling capability
+**Project Type**: Library-first monorepo packages (max 3 packages per constitution)
+**Performance Goals**: API responses ≤200ms p95, AI inference ≤500ms p95
+**Constraints**: Multi-tenant data isolation, GDPR compliance, real-time score updates
+**Scale/Scope**: SaaS multi-tenant system supporting configurable business model scoring profiles
 
 ## Constitution Check
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
@@ -141,54 +141,42 @@ specs/[###-feature]/
 
 ### Source Code (repository root)
 ```
-# Monorepo structure following goal/02-package-architecture.md
-packages/
-├── database/              # Extend existing @yuzu/database
-│   ├── src/
-│   │   └── schema/
-│   │       ├── crm/       # NEW: CRM schema additions
-│   │       │   ├── contacts.ts
-│   │       │   ├── leads.ts
-│   │       │   ├── opportunities.ts
-│   │       │   ├── activities.ts
-│   │       │   └── scoring-profiles.ts
-│   │       └── index.ts
-│   └── migrations/        # NEW: CRM migrations
-│
-├── crm-core/              # NEW: @yuzu/crm-core library
-│   ├── src/
-│   │   ├── lib/           # Core business logic
-│   │   │   ├── scoring/
-│   │   │   ├── progression/
-│   │   │   ├── enrichment/
-│   │   │   └── validation/
-│   │   ├── cli/           # CLI interface (constitutional requirement)
-│   │   │   └── index.ts
-│   │   └── index.ts
-│   ├── tests/
-│   │   ├── unit/
-│   │   ├── integration/
-│   │   └── contract/
-│   └── package.json
-│
-├── crm-api/               # NEW: @yuzu/crm-api service
-│   ├── src/
-│   │   ├── controllers/
-│   │   ├── middleware/
-│   │   ├── routes/
-│   │   └── app.ts
-│   ├── tests/
-│   └── package.json
-│
-└── lead-enrichment/       # NEW: @yuzu/lead-enrichment (placeholder)
-    ├── src/
-    │   ├── index.ts       # Empty service placeholder
-    │   └── cli/
-    ├── tests/
-    └── package.json
+# Option 1: Single project (DEFAULT)
+src/
+├── models/
+├── services/
+├── cli/
+└── lib/
+
+tests/
+├── contract/
+├── integration/
+└── unit/
+
+# Option 2: Web application (when "frontend" + "backend" detected)
+backend/
+├── src/
+│   ├── models/
+│   ├── services/
+│   └── api/
+└── tests/
+
+frontend/
+├── src/
+│   ├── components/
+│   ├── pages/
+│   └── services/
+└── tests/
+
+# Option 3: Mobile + API (when "iOS/Android" detected)
+api/
+└── [same as backend above]
+
+ios/ or android/
+└── [platform-specific structure]
 ```
 
-**Structure Decision**: Monorepo packages following existing architecture (3 new packages + database extension)
+**Structure Decision**: [DEFAULT to Option 1 unless Technical Context indicates web/mobile app]
 
 ## Phase 0: Outline & Research
 1. **Extract unknowns from Technical Context** above:
@@ -249,17 +237,36 @@ packages/
 **Task Generation Strategy**:
 - Load `.specify/templates/tasks-template.md` as base
 - Generate tasks from Phase 1 design docs (contracts, data model, quickstart)
-- Each contract → contract test task [P]
-- Each entity → model creation task [P] 
-- Each user story → integration test task
-- Implementation tasks to make tests pass
+- **Library Structure Tasks**: Create 3 packages (@yuzu/crm-core, @yuzu/crm-api, @yuzu/lead-enrichment)
+- **Database Tasks**: Prisma schema, migrations, seed data from comprehensive data-model.md (includes hybrid activity system)
+- **Contract Test Tasks**: Each API endpoint → failing test [P]
+- **Entity Model Tasks**: Contact, Lead, Opportunity, Activity, ScoringProfile models [P]
+- **Service Implementation Tasks**: LeadLifecycleService, ProgressionRules, ScoringEngine
+- **CLI Tasks**: Command handlers for all cli-spec.md operations
+- **Integration Test Tasks**: Complete quickstart.md scenarios as tests
 
 **Ordering Strategy**:
-- TDD order: Tests before implementation 
-- Dependency order: Models before services before UI
-- Mark [P] for parallel execution (independent files)
+- **Phase 1**: Package setup, database schema, contract tests (all failing)
+- **Phase 2**: Entity models and validation (make tests pass)
+- **Phase 3**: Core services and business logic (make tests pass)
+- **Phase 4**: CLI interfaces and API endpoints (make tests pass)
+- **Phase 5**: Integration tests and quickstart validation
+- Mark [P] for parallel execution within phases
 
-**Estimated Output**: 25-30 numbered, ordered tasks in tasks.md
+**Constitutional Compliance Tasks**:
+- TDD enforcement: All tests written before implementation
+- CLI interface: Complete text-based functionality
+- Library-first: Independent packages with clear boundaries
+- Multi-tenancy: Tenant isolation in all database operations
+- Performance: Sub-200ms API response validation
+
+**Estimated Output**: 35-40 numbered, ordered tasks in tasks.md
+
+**Key Dependencies**:
+1. Prisma schema → Entity models
+2. Entity models → Service layer
+3. Service layer → CLI/API endpoints
+4. All components → Integration tests
 
 **IMPORTANT**: This phase is executed by the /tasks command, NOT by /plan
 
@@ -286,7 +293,7 @@ packages/
 - [x] Phase 0: Research complete (/plan command)
 - [x] Phase 1: Design complete (/plan command)
 - [x] Phase 2: Task planning complete (/plan command - describe approach only)
-- [x] Phase 3: Tasks generated (/tasks command)
+- [ ] Phase 3: Tasks generated (/tasks command)
 - [ ] Phase 4: Implementation complete
 - [ ] Phase 5: Validation passed
 
@@ -294,7 +301,7 @@ packages/
 - [x] Initial Constitution Check: PASS
 - [x] Post-Design Constitution Check: PASS
 - [x] All NEEDS CLARIFICATION resolved
-- [x] Complexity deviations documented
+- [x] Complexity deviations documented (none required)
 
 ---
 *Based on Constitution v1.2.0 - See `.specify/memory/constitution.md`*

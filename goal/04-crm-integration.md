@@ -1220,7 +1220,7 @@ import { crmManager } from '../services/crm-manager.js';
 import { db } from '@yuzu/database';
 import { contacts, leads, opportunities } from '@yuzu/database/schema';
 import { logger } from '@yuzu/shared/logger';
-import { eq } from 'drizzle-orm';
+import { eq } from 'prisma-orm';
 
 export interface SyncJob {
   eventType: 'created' | 'updated' | 'deleted';
@@ -1506,7 +1506,7 @@ export async function crmRoutes(app: FastifyInstance) {
 
 ```typescript
 // packages/database/src/schema/crm.ts
-import { pgTable, uuid, varchar, text, jsonb, timestamp, integer, boolean, decimal } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, varchar, text, jsonb, timestamp, integer, boolean, decimal } from 'prisma-orm/pg-core';
 
 export const crmIntegrations = pgTable('crm_integrations', {
   id: uuid('id').primaryKey().defaultRandom(),

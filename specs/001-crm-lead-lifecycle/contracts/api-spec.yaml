@@ -1,0 +1,1207 @@
+openapi: 3.0.3
+info:
+  title: CRM Lead Lifecycle Management API
+  description: |
+    API for automated lead progression through Contact → Lead → Opportunity lifecycle
+    based on AI conversation analysis and BANT qualification scoring.
+  version: 1.0.0
+  contact:
+    name: Yuzu CRM Team
+
+servers:
+  - url: https://api.yuzu.com/v1
+    description: Production server
+  - url: https://staging-api.yuzu.com/v1
+    description: Staging server
+
+security:
+  - ApiKeyAuth: []
+  - TenantAuth: []
+
+tags:
+  - name: contacts
+    description: Contact management and qualification
+  - name: leads
+    description: Lead progression and BANT scoring
+  - name: opportunities
+    description: Sales opportunity tracking
+  - name: activities
+    description: Audit trail and activity tracking
+  - name: scoring
+    description: Scoring profiles and configuration
+  - name: progression
+    description: Lead lifecycle progression operations
+
+paths:
+  # Contact Management
+  /contacts:
+    get:
+      tags: [contacts]
+      summary: List contacts with filtering
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+        - name: source
+          in: query
+          schema:
+            $ref: '#/components/schemas/DiscoverySource'
+        - name: min_score
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 100
+      responses:
+        '200':
+          description: List of contacts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Contact'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+
+    post:
+      tags: [contacts]
+      summary: Create new contact
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateContactRequest'
+      responses:
+        '201':
+          description: Contact created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Contact'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /contacts/{contactId}:
+    get:
+      tags: [contacts]
+      summary: Get contact by ID
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+        - $ref: '#/components/parameters/ContactId'
+      responses:
+        '200':
+          description: Contact details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Contact'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    patch:
+      tags: [contacts]
+      summary: Update contact
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+        - $ref: '#/components/parameters/ContactId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateContactRequest'
+      responses:
+        '200':
+          description: Contact updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Contact'
+
+  # Lead Management
+  /leads:
+    get:
+      tags: [leads]
+      summary: List leads with filtering
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/LeadStatus'
+        - name: min_bant_score
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 100
+      responses:
+        '200':
+          description: List of leads
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Lead'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+
+  /leads/{leadId}:
+    get:
+      tags: [leads]
+      summary: Get lead by ID
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+        - $ref: '#/components/parameters/LeadId'
+      responses:
+        '200':
+          description: Lead details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lead'
+
+    patch:
+      tags: [leads]
+      summary: Update lead
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+        - $ref: '#/components/parameters/LeadId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateLeadRequest'
+      responses:
+        '200':
+          description: Lead updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lead'
+
+  # Opportunity Management
+  /opportunities:
+    get:
+      tags: [opportunities]
+      summary: List opportunities
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+        - name: stage
+          in: query
+          schema:
+            $ref: '#/components/schemas/OpportunityStage'
+      responses:
+        '200':
+          description: List of opportunities
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Opportunity'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+
+  /opportunities/{opportunityId}:
+    get:
+      tags: [opportunities]
+      summary: Get opportunity by ID
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+        - $ref: '#/components/parameters/OpportunityId'
+      responses:
+        '200':
+          description: Opportunity details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Opportunity'
+
+  # Progression Operations
+  /progression/analyze:
+    post:
+      tags: [progression]
+      summary: Analyze conversation for progression potential
+      description: |
+        Analyzes ConversationAnalysis data to determine if contact should
+        progress to lead or lead should progress to opportunity.
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                contact_id:
+                  type: string
+                  format: uuid
+                analysis:
+                  $ref: '#/components/schemas/ConversationAnalysis'
+              required: [contact_id, analysis]
+      responses:
+        '200':
+          description: Progression analysis results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProgressionAnalysis'
+
+  /progression/execute:
+    post:
+      tags: [progression]
+      summary: Execute automatic progression
+      description: |
+        Executes contact-to-lead or lead-to-opportunity progression based on
+        analysis results and business rules.
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProgressionRequest'
+      responses:
+        '200':
+          description: Progression executed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProgressionResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  # Scoring Operations
+  /scoring/profiles:
+    get:
+      tags: [scoring]
+      summary: List scoring profiles
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+      responses:
+        '200':
+          description: List of scoring profiles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ScoringProfile'
+
+    post:
+      tags: [scoring]
+      summary: Create scoring profile
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateScoringProfileRequest'
+      responses:
+        '201':
+          description: Scoring profile created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScoringProfile'
+
+  /scoring/calculate:
+    post:
+      tags: [scoring]
+      summary: Calculate lead score
+      description: Calculate BANT and qualification scores for given analysis data
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                analysis:
+                  $ref: '#/components/schemas/ConversationAnalysis'
+                scoring_profile_id:
+                  type: string
+                  format: uuid
+              required: [analysis]
+      responses:
+        '200':
+          description: Calculated scores
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScoreCalculation'
+
+  # Activity Tracking
+  /activities:
+    get:
+      tags: [activities]
+      summary: List activities
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+        - name: entity_type
+          in: query
+          schema:
+            $ref: '#/components/schemas/EntityType'
+        - name: entity_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: type
+          in: query
+          schema:
+            $ref: '#/components/schemas/ActivityType'
+      responses:
+        '200':
+          description: List of activities
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Activity'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+    TenantAuth:
+      type: apiKey
+      in: header
+      name: X-Tenant-ID
+
+  parameters:
+    TenantId:
+      name: X-Tenant-ID
+      in: header
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ContactId:
+      name: contactId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    LeadId:
+      name: leadId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    OpportunityId:
+      name: opportunityId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    Offset:
+      name: offset
+      in: query
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflict:
+      description: Resource conflict
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+  schemas:
+    # Core Entities
+    Contact:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        tenant_id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        first_name:
+          type: string
+        last_name:
+          type: string
+
+        # Company information
+        company:
+          type: string
+        company_website:
+          type: string
+        company_domain:
+          type: string
+        company_industry:
+          type: string
+        company_size:
+          $ref: '#/components/schemas/CompanySize'
+        company_revenue:
+          type: string
+        company_location:
+          type: object
+          properties:
+            city:
+              type: string
+            state:
+              type: string
+            country:
+              type: string
+            timezone:
+              type: string
+
+        # Professional information
+        title:
+          type: string
+        department:
+          type: string
+        seniority:
+          $ref: '#/components/schemas/Seniority'
+        phone:
+          type: string
+
+        # Enrichment metadata
+        enrichment_data:
+          type: object
+          properties:
+            data_source:
+              type: array
+              items:
+                type: string
+            confidence:
+              type: number
+            verified:
+              type: boolean
+            email_deliverability:
+              $ref: '#/components/schemas/EmailDeliverability'
+
+        # Source & attribution
+        source:
+          type: string
+        source_details:
+          type: object
+          properties:
+            campaign:
+              type: string
+            utm_source:
+              type: string
+            utm_medium:
+              type: string
+            landing_page:
+              type: string
+
+        # Classification & scoring
+        tags:
+          type: array
+          items:
+            type: string
+        lead_score:
+          type: integer
+          minimum: 0
+          maximum: 100
+        fit_score:
+          type: integer
+          minimum: 0
+          maximum: 100
+        intent_score:
+          type: integer
+          minimum: 0
+          maximum: 100
+
+        # CRM sync
+        crm_id:
+          type: string
+        crm_type:
+          type: string
+
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required: [id, tenant_id, email, created_at, updated_at]
+
+    Lead:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        tenant_id:
+          type: string
+          format: uuid
+        contact_id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/LeadStatus'
+        bant_score:
+          type: integer
+          minimum: 0
+          maximum: 100
+        budget_score:
+          type: integer
+          minimum: 0
+          maximum: 25
+        authority_score:
+          type: integer
+          minimum: 0
+          maximum: 25
+        need_score:
+          type: integer
+          minimum: 0
+          maximum: 25
+        timeline_score:
+          type: integer
+          minimum: 0
+          maximum: 25
+        pain_points:
+          type: array
+          items:
+            $ref: '#/components/schemas/PainPoint'
+        business_intent:
+          type: string
+        confidence_level:
+          type: integer
+          minimum: 0
+          maximum: 100
+        company_size:
+          $ref: '#/components/schemas/CompanySize'
+        annual_revenue:
+          type: number
+        industry:
+          type: string
+        funding_stage:
+          $ref: '#/components/schemas/FundingStage'
+        intent_signals:
+          type: array
+          items:
+            $ref: '#/components/schemas/IntentSignal'
+        scoring_profile_id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required: [id, tenant_id, contact_id, status, bant_score, scoring_profile_id, created_at, updated_at]
+
+    Opportunity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        tenant_id:
+          type: string
+          format: uuid
+        lead_id:
+          type: string
+          format: uuid
+        contact_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        estimated_value:
+          type: number
+          minimum: 0
+        probability:
+          type: integer
+          minimum: 0
+          maximum: 100
+        stage:
+          $ref: '#/components/schemas/OpportunityStage'
+        expected_close_date:
+          type: string
+          format: date
+        actual_close_date:
+          type: string
+          format: date
+        created_from_conversation:
+          type: boolean
+        source_analysis:
+          $ref: '#/components/schemas/ConversationAnalysis'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required: [id, tenant_id, lead_id, contact_id, title, estimated_value, probability, stage, created_at, updated_at]
+
+    Activity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        tenant_id:
+          type: string
+          format: uuid
+        entity_type:
+          $ref: '#/components/schemas/EntityType'
+        entity_id:
+          type: string
+          format: uuid
+        type:
+          $ref: '#/components/schemas/ActivityType'
+        title:
+          type: string
+        description:
+          type: string
+        progression_event:
+          $ref: '#/components/schemas/ProgressionEvent'
+        reasoning:
+          type: array
+          items:
+            type: string
+        confidence_score:
+          type: integer
+          minimum: 0
+          maximum: 100
+        triggered_by:
+          $ref: '#/components/schemas/TriggerSource'
+        user_id:
+          type: string
+          format: uuid
+        agent_type:
+          type: string
+        metadata:
+          type: object
+        created_at:
+          type: string
+          format: date-time
+      required: [id, tenant_id, entity_type, entity_id, type, title, triggered_by, created_at]
+
+    ScoringProfile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        tenant_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        target_company_size:
+          type: array
+          items:
+            $ref: '#/components/schemas/CompanySize'
+        target_industries:
+          type: array
+          items:
+            type: string
+        target_funding_stages:
+          type: array
+          items:
+            $ref: '#/components/schemas/FundingStage'
+        company_size_weight:
+          type: integer
+          minimum: 0
+          maximum: 100
+        funding_stage_weight:
+          type: integer
+          minimum: 0
+          maximum: 100
+        intent_signals_weight:
+          type: integer
+          minimum: 0
+          maximum: 100
+        pain_point_weight:
+          type: integer
+          minimum: 0
+          maximum: 100
+        engagement_weight:
+          type: integer
+          minimum: 0
+          maximum: 100
+        lead_qualification_threshold:
+          type: integer
+          minimum: 0
+          maximum: 100
+          default: 60
+        opportunity_threshold:
+          type: integer
+          minimum: 0
+          maximum: 100
+          default: 75
+        base_opportunity_value:
+          type: number
+          minimum: 0
+        company_size_multiplier:
+          type: object
+        funding_stage_multiplier:
+          type: object
+        is_active:
+          type: boolean
+        is_default:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required: [id, tenant_id, name, is_active, is_default, created_at, updated_at]
+
+    # Supporting Types
+    ConversationAnalysis:
+      type: object
+      properties:
+        intent:
+          type: string
+        pain_points:
+          type: array
+          items:
+            $ref: '#/components/schemas/PainPoint'
+        lead_data:
+          type: object
+          properties:
+            company:
+              type: string
+            budget:
+              type: string
+            timeline:
+              type: string
+            decision_maker:
+              type: boolean
+        company_enrichment:
+          type: object
+          properties:
+            employee_range:
+              type: string
+            annual_revenue:
+              type: number
+            intent_signals:
+              type: array
+              items:
+                $ref: '#/components/schemas/IntentSignal'
+            funding_info:
+              type: object
+              properties:
+                stage:
+                  $ref: '#/components/schemas/FundingStage'
+                total_raised:
+                  type: number
+                last_funding_date:
+                  type: string
+                  format: date
+            technologies:
+              type: array
+              items:
+                type: object
+                properties:
+                  name:
+                    type: string
+                  category:
+                    type: string
+                  confidence:
+                    type: integer
+                    minimum: 0
+                    maximum: 100
+        confidence:
+          type: integer
+          minimum: 0
+          maximum: 100
+        conversation_length:
+          type: integer
+          minimum: 1
+      required: [intent, confidence, conversation_length]
+
+    PainPoint:
+      type: object
+      properties:
+        category:
+          type: string
+        severity:
+          type: string
+          enum: [low, medium, high, critical]
+        description:
+          type: string
+        confidence:
+          type: integer
+          minimum: 0
+          maximum: 100
+      required: [category, severity, description, confidence]
+
+    IntentSignal:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [hiring, funding, expansion, technology_search]
+        description:
+          type: string
+        confidence:
+          type: integer
+          minimum: 0
+          maximum: 100
+        detected_at:
+          type: string
+          format: date-time
+        source:
+          type: string
+      required: [type, description, confidence, detected_at]
+
+    # Request/Response Types
+    ProgressionAnalysis:
+      type: object
+      properties:
+        should_progress_to_lead:
+          type: boolean
+        should_progress_to_opportunity:
+          type: boolean
+        qualification_score:
+          type: integer
+          minimum: 0
+          maximum: 100
+        bant_score:
+          type: integer
+          minimum: 0
+          maximum: 100
+        reasoning:
+          type: array
+          items:
+            type: string
+        confidence:
+          type: integer
+          minimum: 0
+          maximum: 100
+      required: [should_progress_to_lead, should_progress_to_opportunity, reasoning, confidence]
+
+    ProgressionRequest:
+      type: object
+      properties:
+        entity_id:
+          type: string
+          format: uuid
+        entity_type:
+          $ref: '#/components/schemas/EntityType'
+        analysis:
+          $ref: '#/components/schemas/ConversationAnalysis'
+        force:
+          type: boolean
+          default: false
+        manual_override:
+          type: boolean
+          default: false
+        user_id:
+          type: string
+          format: uuid
+      required: [entity_id, entity_type, analysis]
+
+    ProgressionResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+        progression_type:
+          type: string
+          enum: [contact_to_lead, lead_to_opportunity, none]
+        new_entity_id:
+          type: string
+          format: uuid
+        activities_created:
+          type: array
+          items:
+            type: string
+            format: uuid
+        reasoning:
+          type: array
+          items:
+            type: string
+      required: [success, progression_type]
+
+    ScoreCalculation:
+      type: object
+      properties:
+        qualification_score:
+          type: integer
+          minimum: 0
+          maximum: 100
+        bant_score:
+          type: integer
+          minimum: 0
+          maximum: 100
+        budget_score:
+          type: integer
+          minimum: 0
+          maximum: 25
+        authority_score:
+          type: integer
+          minimum: 0
+          maximum: 25
+        need_score:
+          type: integer
+          minimum: 0
+          maximum: 25
+        timeline_score:
+          type: integer
+          minimum: 0
+          maximum: 25
+        breakdown:
+          type: object
+          properties:
+            company_size_points:
+              type: integer
+            funding_stage_points:
+              type: integer
+            intent_signals_points:
+              type: integer
+            pain_point_points:
+              type: integer
+            engagement_points:
+              type: integer
+        estimated_opportunity_value:
+          type: number
+        reasoning:
+          type: array
+          items:
+            type: string
+      required: [qualification_score, bant_score, reasoning]
+
+    # Create/Update Requests
+    CreateContactRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        first_name:
+          type: string
+        last_name:
+          type: string
+        company:
+          type: string
+        phone:
+          type: string
+        source:
+          $ref: '#/components/schemas/DiscoverySource'
+      required: [email, source]
+
+    UpdateContactRequest:
+      type: object
+      properties:
+        first_name:
+          type: string
+        last_name:
+          type: string
+        company:
+          type: string
+        phone:
+          type: string
+
+    UpdateLeadRequest:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/LeadStatus'
+        pain_points:
+          type: array
+          items:
+            $ref: '#/components/schemas/PainPoint'
+        business_intent:
+          type: string
+
+    CreateScoringProfileRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        target_company_size:
+          type: array
+          items:
+            $ref: '#/components/schemas/CompanySize'
+        target_industries:
+          type: array
+          items:
+            type: string
+        company_size_weight:
+          type: integer
+          minimum: 0
+          maximum: 100
+        funding_stage_weight:
+          type: integer
+          minimum: 0
+          maximum: 100
+        lead_qualification_threshold:
+          type: integer
+          minimum: 0
+          maximum: 100
+          default: 60
+        opportunity_threshold:
+          type: integer
+          minimum: 0
+          maximum: 100
+          default: 75
+        is_default:
+          type: boolean
+          default: false
+      required: [name]
+
+    # Enums
+    DiscoverySource:
+      type: string
+      enum: [website, ai_conversation, referral, campaign, manual]
+
+    LeadStatus:
+      type: string
+      enum: [new, qualified, nurturing, hot, converted, disqualified]
+
+    OpportunityStage:
+      type: string
+      enum: [discovery, qualification, proposal, negotiation, closed_won, closed_lost]
+
+    CompanySize:
+      type: string
+      enum: [startup, small, medium, large, enterprise]
+
+    Seniority:
+      type: string
+      enum: [junior, mid, senior, executive, c_level]
+
+    EmailDeliverability:
+      type: string
+      enum: [deliverable, undeliverable, risky, unknown]
+
+    FundingStage:
+      type: string
+      enum: [bootstrapped, seed, series_a, series_b, series_c, series_d_plus, ipo, acquired]
+
+    CommunicationChannel:
+      type: string
+      enum: [email, whatsapp, linkedin, website, phone]
+
+    ConversationPhase:
+      type: string
+      enum: [situation, problem, implication, need_payoff, closing]
+
+    AIPersonality:
+      type: string
+      enum: [professional, friendly, consultative, assertive]
+
+    CommunicationStyle:
+      type: string
+      enum: [formal, casual, technical, high_level]
+
+    EngagementLevel:
+      type: string
+      enum: [disengaged, polite, interested, very_engaged]
+
+    EntityType:
+      type: string
+      enum: [contact, lead, opportunity]
+
+    ActivityType:
+      type: string
+      enum: [progression, score_update, conversation, manual_update, enrichment, system_event]
+
+    ProgressionEvent:
+      type: string
+      enum: [contact_to_lead, lead_to_opportunity, status_change, score_threshold_met]
+
+    TriggerSource:
+      type: string
+      enum: [ai_agent, manual, system, api]
+
+    # Common Types
+    Pagination:
+      type: object
+      properties:
+        total:
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required: [total, limit, offset, has_more]
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        code:
+          type: string
+        details:
+          type: object
+      required: [error, message]

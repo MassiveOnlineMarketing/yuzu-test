@@ -7,8 +7,8 @@ export * from '@prisma/client'
 
 // Database connection and utilities
 export * from './client'
-export * from './types'
-export * from './schemas'
+// export * from './types'
+// export * from './schemas'
 export * from './utils'
 
 // Default prisma instance

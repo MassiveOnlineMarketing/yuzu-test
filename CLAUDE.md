@@ -11,7 +11,7 @@ Yuzu is an AI-driven sales funnel platform implementing lead lifecycle managemen
 
 ### Architecture
 - **Language**: TypeScript 5.2.2 + Node.js 18+
-- **Database**: PostgreSQL with Drizzle ORM
+- **Database**: PostgreSQL with Prisma ORM
 - **API**: Express.js REST API
 - **Testing**: Jest with real database integration
 - **Structure**: Monorepo packages following library-first principles
@@ -22,7 +22,6 @@ packages/
 ├── database/              # Extend with CRM schema
 ├── crm-core/              # NEW: @yuzu/crm-core library + CLI
 ├── crm-api/               # NEW: @yuzu/crm-api Express service
-└── lead-enrichment/       # NEW: @yuzu/lead-enrichment placeholder
 ```
 
 ### Key Entities

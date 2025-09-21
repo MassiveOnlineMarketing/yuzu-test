@@ -466,18 +466,18 @@ export { Button, buttonVariants };
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
-    "migrate": "drizzle-kit push:pg",
-    "generate": "drizzle-kit generate:pg",
-    "studio": "drizzle-kit studio",
+    "migrate": "prisma-kit push:pg",
+    "generate": "prisma-kit generate:pg",
+    "studio": "prisma-kit studio",
     "seed": "tsx seeds/index.ts"
   },
   "dependencies": {
-    "drizzle-orm": "^0.28.6",
+    "prisma-orm": "^0.28.6",
     "postgres": "^3.4.0"
   },
   "devDependencies": {
     "@repo/tsconfig": "workspace:*",
-    "drizzle-kit": "^0.19.13",
+    "prisma-kit": "^0.19.13",
     "tsx": "^3.14.0",
     "typescript": "^5.2.2"
   }
@@ -487,8 +487,8 @@ export { Button, buttonVariants };
 ```typescript
 // @repo/database/src/schema/leads.ts
 
-import { pgTable, uuid, varchar, text, integer, timestamp, jsonb, boolean, index } from 'drizzle-orm/pg-core';
-import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
+import { pgTable, uuid, varchar, text, integer, timestamp, jsonb, boolean, index } from 'prisma-orm/pg-core';
+import { createInsertSchema, createSelectSchema } from 'prisma-zod';
 import { z } from 'zod';
 
 export const leads = pgTable('leads', {
@@ -548,8 +548,8 @@ export type InsertLead = z.infer<typeof insertLeadSchema>;
 ```typescript
 // @repo/database/src/repositories/lead.repository.ts
 
-import { eq, desc, and, gte, lte, ilike, inArray } from 'drizzle-orm';
-import { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
+import { eq, desc, and, gte, lte, ilike, inArray } from 'prisma-orm';
+import { PostgresJsDatabase } from 'prisma-orm/postgres-js';
 import { leads, type Lead, type InsertLead } from '../schema/leads';
 
 export class LeadRepository {
